@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://bkhk4tv7s4qqj"
+path="res://.godot/imported/Bonus2.wav-ec1f39989fdef0fb808294de5ea4ae2e.sample"
+
+[deps]
+
+source_file="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Audio/Sounds/Bonus/Bonus2.wav"
+dest_files=["res://.godot/imported/Bonus2.wav-ec1f39989fdef0fb808294de5ea4ae2e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

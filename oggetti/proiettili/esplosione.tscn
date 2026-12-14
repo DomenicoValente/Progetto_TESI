@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://oggetti/proiettili/esplosione.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/altri sprite/explosion_scaled_down.png" id="2_tex"]
+[ext_resource type="Script" path="res://debug/hitbox_visibile.gd" id="9_hv"]
+
+[sub_resource type="AtlasTexture" id="Atlas_e0"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e1"]
+atlas = ExtResource("2_tex")
+region = Rect2(32, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e2"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e3"]
+atlas = ExtResource("2_tex")
+region = Rect2(96, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e4"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e5"]
+atlas = ExtResource("2_tex")
+region = Rect2(32, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e6"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e7"]
+atlas = ExtResource("2_tex")
+region = Rect2(96, 32, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e8"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e9"]
+atlas = ExtResource("2_tex")
+region = Rect2(32, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e10"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e11"]
+atlas = ExtResource("2_tex")
+region = Rect2(96, 64, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e12"]
+atlas = ExtResource("2_tex")
+region = Rect2(0, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e13"]
+atlas = ExtResource("2_tex")
+region = Rect2(32, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e14"]
+atlas = ExtResource("2_tex")
+region = Rect2(64, 96, 32, 32)
+
+[sub_resource type="AtlasTexture" id="Atlas_e15"]
+atlas = ExtResource("2_tex")
+region = Rect2(96, 96, 32, 32)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_esplosione"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Atlas_e0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e12")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e13")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e14")
+}, {
+"duration": 1.0,
+"texture": SubResource("Atlas_e15")
+}],
+"loop": false,
+"name": &"esplodi",
+"speed": 20.0
+}]
+
+[sub_resource type="CircleShape2D" id="Cerchio_raggio"]
+radius = 18.0
+
+[node name="Esplosione" type="Area2D"]
+z_index = 1
+script = ExtResource("1_script")
+
+[node name="AnimatedSprite2D" type="AnimatedSprite2D" parent="."]
+scale = Vector2(1.25, 1.25)
+sprite_frames = SubResource("SpriteFrames_esplosione")
+animation = &"esplodi"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Cerchio_raggio")
+
+[node name="HitboxVisibile" type="Node2D" parent="."]
+script = ExtResource("9_hv")

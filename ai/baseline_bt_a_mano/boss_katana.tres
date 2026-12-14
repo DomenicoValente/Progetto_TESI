@@ -1,0 +1,501 @@
+[gd_resource type="BehaviorTree" format=3 uid="uid://q5t0bvt4crd5"]
+
+[ext_resource type="Script" uid="uid://kkpcos0vkqen" path="res://ai/tasks/esegui_azione.gd" id="1_esegui"]
+
+[sub_resource type="BlackboardPlan" id="BlackboardPlan_1"]
+var/dist_giocatore/name = &"dist_giocatore"
+var/dist_giocatore/type = 3
+var/dist_giocatore/value = 9999.0
+var/dist_giocatore/hint = 0
+var/dist_giocatore/hint_string = ""
+var/puo_attaccare/name = &"puo_attaccare"
+var/puo_attaccare/type = 1
+var/puo_attaccare/value = false
+var/puo_attaccare/hint = 0
+var/puo_attaccare/hint_string = ""
+var/hp_self/name = &"hp_self"
+var/hp_self/type = 3
+var/hp_self/value = 1.0
+var/hp_self/hint = 0
+var/hp_self/hint_string = ""
+var/tempo_da_colpo/name = &"tempo_da_colpo"
+var/tempo_da_colpo/type = 3
+var/tempo_da_colpo/value = 99.0
+var/tempo_da_colpo/hint = 0
+var/tempo_da_colpo/hint_string = ""
+var/giocatore_attacca/name = &"giocatore_attacca"
+var/giocatore_attacca/type = 1
+var/giocatore_attacca/value = false
+var/giocatore_attacca/hint = 0
+var/giocatore_attacca/hint_string = ""
+var/puo_schivare/name = &"puo_schivare"
+var/puo_schivare/type = 1
+var/puo_schivare/value = false
+var/puo_schivare/hint = 0
+var/puo_schivare/hint_string = ""
+var/puo_lanciare/name = &"puo_lanciare"
+var/puo_lanciare/type = 1
+var/puo_lanciare/value = false
+var/puo_lanciare/hint = 0
+var/puo_lanciare/hint_string = ""
+var/puo_ventaglio/name = &"puo_ventaglio"
+var/puo_ventaglio/type = 1
+var/puo_ventaglio/value = false
+var/puo_ventaglio/hint = 0
+var/puo_ventaglio/hint_string = ""
+var/puo_assalto/name = &"puo_assalto"
+var/puo_assalto/type = 1
+var/puo_assalto/value = false
+var/puo_assalto/hint = 0
+var/puo_assalto/hint_string = ""
+var/puo_kunai_esplosivo/name = &"puo_kunai_esplosivo"
+var/puo_kunai_esplosivo/type = 1
+var/puo_kunai_esplosivo/value = false
+var/puo_kunai_esplosivo/hint = 0
+var/puo_kunai_esplosivo/hint_string = ""
+var/puo_raffica_kunai/name = &"puo_raffica_kunai"
+var/puo_raffica_kunai/type = 1
+var/puo_raffica_kunai/value = false
+var/puo_raffica_kunai/hint = 0
+var/puo_raffica_kunai/hint_string = ""
+var/puo_scatto/name = &"puo_scatto"
+var/puo_scatto/type = 1
+var/puo_scatto/value = false
+var/puo_scatto/hint = 0
+var/puo_scatto/hint_string = ""
+var/puo_vortice/name = &"puo_vortice"
+var/puo_vortice/type = 1
+var/puo_vortice/value = false
+var/puo_vortice/hint = 0
+var/puo_vortice/hint_string = ""
+var/puo_catena_scatti/name = &"puo_catena_scatti"
+var/puo_catena_scatti/type = 1
+var/puo_catena_scatti/value = false
+var/puo_catena_scatti/hint = 0
+var/puo_catena_scatti/hint_string = ""
+
+[sub_resource type="BTComment" id="BTComment_91"]
+custom_name = "Mai ATTENDI: reazioni > fase 2 > attacchi rossi > corpo a corpo > chiudi la distanza > insegui."
+
+[sub_resource type="BBVariant" id="BBVariant_1"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_2"]
+variable = &"giocatore_attacca"
+value = SubResource("BBVariant_1")
+
+[sub_resource type="BBVariant" id="BBVariant_3"]
+type = 3
+saved_value = 24.0
+resource_name = "24.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_4"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_3")
+
+[sub_resource type="BBVariant" id="BBVariant_5"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_6"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_5")
+
+[sub_resource type="BTAction" id="BTAction_7"]
+script = ExtResource("1_esegui")
+azione = 5
+
+[sub_resource type="BTSequence" id="BTSequence_8"]
+custom_name = "Schiva (il giocatore attacca da vicino)"
+children = [SubResource("BTCheckVar_2"), SubResource("BTCheckVar_4"), SubResource("BTCheckVar_6"), SubResource("BTAction_7")]
+
+[sub_resource type="BBVariant" id="BBVariant_9"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_10"]
+variable = &"giocatore_attacca"
+value = SubResource("BBVariant_9")
+
+[sub_resource type="BBVariant" id="BBVariant_11"]
+type = 3
+saved_value = 24.0
+resource_name = "24.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_12"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_11")
+
+[sub_resource type="BBVariant" id="BBVariant_13"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_14"]
+variable = &"puo_scatto"
+value = SubResource("BBVariant_13")
+
+[sub_resource type="BTAction" id="BTAction_15"]
+custom_name = "Esegui SCATTO"
+script = ExtResource("1_esegui")
+azione = 11
+
+[sub_resource type="BTAction" id="BTAction_16"]
+custom_name = "Esegui ATTACCA"
+script = ExtResource("1_esegui")
+azione = 4
+
+[sub_resource type="BTSequence" id="BTSequence_17"]
+custom_name = "Avanti: scatto e colpo di spada"
+children = [SubResource("BTCheckVar_14"), SubResource("BTAction_15"), SubResource("BTAction_16")]
+
+[sub_resource type="BBVariant" id="BBVariant_18"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_19"]
+variable = &"puo_assalto"
+value = SubResource("BBVariant_18")
+
+[sub_resource type="BTAction" id="BTAction_20"]
+custom_name = "Esegui ASSALTO"
+script = ExtResource("1_esegui")
+azione = 8
+
+[sub_resource type="BTSequence" id="BTSequence_21"]
+custom_name = "Indietro: assalto (attacco rosso)"
+children = [SubResource("BTCheckVar_19"), SubResource("BTAction_20")]
+
+[sub_resource type="BTRandomSelector" id="BTRandomSelector_22"]
+custom_name = "A caso: avanti o indietro"
+children = [SubResource("BTSequence_17"), SubResource("BTSequence_21")]
+
+[sub_resource type="BTAction" id="BTAction_23"]
+custom_name = "Altrimenti: restagli addosso"
+script = ExtResource("1_esegui")
+azione = 1
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_24"]
+custom_name = "Scegli la risposta"
+children = [SubResource("BTRandomSelector_22"), SubResource("BTAction_23")]
+
+[sub_resource type="BTSequence" id="BTSequence_25"]
+custom_name = "Non può schivare: avanti o indietro"
+children = [SubResource("BTCheckVar_10"), SubResource("BTCheckVar_12"), SubResource("BTDynamicSelector_24")]
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_26"]
+custom_name = "REAZIONI"
+children = [SubResource("BTSequence_8"), SubResource("BTSequence_25")]
+
+[sub_resource type="BBVariant" id="BBVariant_44"]
+type = 3
+saved_value = 0.5
+resource_name = "0.5"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_45"]
+variable = &"hp_self"
+check_type = 2
+value = SubResource("BBVariant_44")
+
+[sub_resource type="BBVariant" id="BBVariant_46"]
+type = 3
+saved_value = 20.0
+resource_name = "20.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_47"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_46")
+
+[sub_resource type="BBVariant" id="BBVariant_48"]
+type = 3
+saved_value = 130.0
+resource_name = "130.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_49"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_48")
+
+[sub_resource type="BBVariant" id="BBVariant_50"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_51"]
+variable = &"puo_vortice"
+value = SubResource("BBVariant_50")
+
+[sub_resource type="BTAction" id="BTAction_52"]
+script = ExtResource("1_esegui")
+azione = 12
+
+[sub_resource type="BTSequence" id="BTSequence_53"]
+custom_name = "Vortice anche da lontano"
+children = [SubResource("BTCheckVar_47"), SubResource("BTCheckVar_49"), SubResource("BTCheckVar_51"), SubResource("BTAction_52")]
+
+[sub_resource type="BTSequence" id="BTSequence_54"]
+custom_name = "FASE 2: vita sotto il 50%"
+children = [SubResource("BTCheckVar_45"), SubResource("BTSequence_53")]
+
+[sub_resource type="BBVariant" id="BBVariant_27"]
+type = 3
+saved_value = 20.0
+resource_name = "20.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_28"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_27")
+
+[sub_resource type="BBVariant" id="BBVariant_29"]
+type = 3
+saved_value = 80.0
+resource_name = "80.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_30"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_29")
+
+[sub_resource type="BBVariant" id="BBVariant_31"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_32"]
+variable = &"puo_vortice"
+value = SubResource("BBVariant_31")
+
+[sub_resource type="BTAction" id="BTAction_33"]
+script = ExtResource("1_esegui")
+azione = 12
+
+[sub_resource type="BTSequence" id="BTSequence_34"]
+custom_name = "Vortice"
+children = [SubResource("BTCheckVar_28"), SubResource("BTCheckVar_30"), SubResource("BTCheckVar_32"), SubResource("BTAction_33")]
+
+[sub_resource type="BBVariant" id="BBVariant_35"]
+type = 3
+saved_value = 33.0
+resource_name = "33.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_36"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_35")
+
+[sub_resource type="BBVariant" id="BBVariant_37"]
+type = 3
+saved_value = 90.0
+resource_name = "90.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_38"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_37")
+
+[sub_resource type="BBVariant" id="BBVariant_39"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_40"]
+variable = &"puo_assalto"
+value = SubResource("BBVariant_39")
+
+[sub_resource type="BTAction" id="BTAction_41"]
+script = ExtResource("1_esegui")
+azione = 8
+
+[sub_resource type="BTSequence" id="BTSequence_42"]
+custom_name = "Assalto (arretra e carica)"
+children = [SubResource("BTCheckVar_36"), SubResource("BTCheckVar_38"), SubResource("BTCheckVar_40"), SubResource("BTAction_41")]
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_43"]
+custom_name = "ATTACCHI ROSSI"
+children = [SubResource("BTSequence_34"), SubResource("BTSequence_42")]
+
+[sub_resource type="BBVariant" id="BBVariant_55"]
+type = 3
+saved_value = 17.0
+resource_name = "17.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_56"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_55")
+
+[sub_resource type="BBVariant" id="BBVariant_57"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_58"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_57")
+
+[sub_resource type="BTAction" id="BTAction_59"]
+script = ExtResource("1_esegui")
+azione = 4
+
+[sub_resource type="BTSequence" id="BTSequence_60"]
+custom_name = "Attacco con la katana"
+children = [SubResource("BTCheckVar_56"), SubResource("BTCheckVar_58"), SubResource("BTAction_59")]
+
+[sub_resource type="BBVariant" id="BBVariant_61"]
+type = 3
+saved_value = 20.0
+resource_name = "20.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_62"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_61")
+
+[sub_resource type="BBVariant" id="BBVariant_63"]
+type = 1
+saved_value = false
+resource_name = "false"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_64"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_63")
+
+[sub_resource type="BTAction" id="BTAction_65"]
+script = ExtResource("1_esegui")
+azione = 3
+
+[sub_resource type="BTSequence" id="BTSequence_66"]
+custom_name = "Aggira (attacco in ricarica)"
+children = [SubResource("BTCheckVar_62"), SubResource("BTCheckVar_64"), SubResource("BTAction_65")]
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_67"]
+custom_name = "CORPO A CORPO"
+children = [SubResource("BTSequence_60"), SubResource("BTSequence_66")]
+
+[sub_resource type="BBVariant" id="BBVariant_68"]
+type = 3
+saved_value = 45.0
+resource_name = "45.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_69"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_68")
+
+[sub_resource type="BBVariant" id="BBVariant_70"]
+type = 3
+saved_value = 170.0
+resource_name = "170.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_71"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_70")
+
+[sub_resource type="BBVariant" id="BBVariant_72"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_73"]
+variable = &"puo_catena_scatti"
+value = SubResource("BBVariant_72")
+
+[sub_resource type="BTAction" id="BTAction_74"]
+script = ExtResource("1_esegui")
+azione = 13
+
+[sub_resource type="BTSequence" id="BTSequence_75"]
+custom_name = "Catena di scatti (per confondere)"
+children = [SubResource("BTCheckVar_69"), SubResource("BTCheckVar_71"), SubResource("BTCheckVar_73"), SubResource("BTAction_74")]
+
+[sub_resource type="BBVariant" id="BBVariant_76"]
+type = 3
+saved_value = 35.0
+resource_name = "35.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_77"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_76")
+
+[sub_resource type="BBVariant" id="BBVariant_78"]
+type = 3
+saved_value = 160.0
+resource_name = "160.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_79"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_78")
+
+[sub_resource type="BBVariant" id="BBVariant_80"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_81"]
+variable = &"puo_scatto"
+value = SubResource("BBVariant_80")
+
+[sub_resource type="BTAction" id="BTAction_82"]
+script = ExtResource("1_esegui")
+azione = 11
+
+[sub_resource type="BTSequence" id="BTSequence_83"]
+custom_name = "Scatto verso il giocatore"
+children = [SubResource("BTCheckVar_77"), SubResource("BTCheckVar_79"), SubResource("BTCheckVar_81"), SubResource("BTAction_82")]
+
+[sub_resource type="BBVariant" id="BBVariant_84"]
+type = 3
+saved_value = 160.0
+resource_name = "160.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_85"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_84")
+
+[sub_resource type="BBVariant" id="BBVariant_86"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_87"]
+variable = &"puo_lanciare"
+value = SubResource("BBVariant_86")
+
+[sub_resource type="BTAction" id="BTAction_88"]
+script = ExtResource("1_esegui")
+azione = 6
+
+[sub_resource type="BTSequence" id="BTSequence_89"]
+custom_name = "Shuriken se il giocatore scappa"
+children = [SubResource("BTCheckVar_85"), SubResource("BTCheckVar_87"), SubResource("BTAction_88")]
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_90"]
+custom_name = "CHIUDI LA DISTANZA"
+children = [SubResource("BTSequence_75"), SubResource("BTSequence_83"), SubResource("BTSequence_89")]
+
+[sub_resource type="BTAction" id="BTAction_92"]
+custom_name = "Altrimenti: INSEGUI (sempre, a qualsiasi distanza)"
+script = ExtResource("1_esegui")
+azione = 1
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_93"]
+custom_name = "Maestro della katana: pressione costante (priorità dall'alto)"
+children = [SubResource("BTComment_91"), SubResource("BTDynamicSelector_26"), SubResource("BTSequence_54"), SubResource("BTDynamicSelector_43"), SubResource("BTDynamicSelector_67"), SubResource("BTDynamicSelector_90"), SubResource("BTAction_92")]
+
+[resource]
+description = "Maestro della katana (livello 2): albero di corpo a corpo; catene di scatti e scatto per chiudere la distanza; vortice e assalto come attacchi rossi."
+blackboard_plan = SubResource("BlackboardPlan_1")
+root_task = SubResource("BTDynamicSelector_93")

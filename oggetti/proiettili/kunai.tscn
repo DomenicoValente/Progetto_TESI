@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://oggetti/proiettili/proiettile.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/FX/Projectile/Kunai.png" id="2_tex"]
+[ext_resource type="Script" path="res://debug/hitbox_visibile.gd" id="9_hv"]
+
+[sub_resource type="CircleShape2D" id="Cerchio_kunai"]
+radius = 3.5
+
+[node name="Kunai" type="Area2D"]
+script = ExtResource("1_script")
+orienta_verso_direzione = true
+
+[node name="Grafica" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+shape = SubResource("Cerchio_kunai")
+
+[node name="HitboxVisibile" type="Node2D" parent="."]
+script = ExtResource("9_hv")

@@ -1,0 +1,279 @@
+[gd_scene format=3 uid="uid://3j865y2ds7ib"]
+
+[ext_resource type="Script" uid="uid://dmet6pu4xpmjc" path="res://ui/menu_principale/menu_principale.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://duo0fkq3xr1vg" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Audio/Sounds/Menu/Move1.wav" id="2_focus"]
+[ext_resource type="Script" path="res://ui/comandi/schema_comandi.gd" id="5_tabella"]
+[ext_resource type="AudioStream" uid="uid://bnb0ag1nx8rj1" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Audio/Musics/38 - Intro.ogg" id="4_musica"]
+
+[sub_resource type="StyleBoxFlat" id="Riquadro_trasparente"]
+bg_color = Color(0, 0, 0, 0.25)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0, 0, 1)
+
+[node name="Main_menu" type="Control" unique_id=715411554]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_script")
+
+[node name="CanvasLayer" type="CanvasLayer" parent="." unique_id=1217157224]
+
+[node name="Sfondo" type="ColorRect" parent="CanvasLayer" unique_id=1719940217]
+z_index = -3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.1, 0.1, 0.17, 1)
+
+[node name="Titolo" type="Label" parent="CanvasLayer" unique_id=1597722077]
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -200.0
+offset_top = 50.0
+offset_right = 200.0
+offset_bottom = 100.0
+grow_horizontal = 2
+theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 36
+text = "NINJA GAME"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VboxMM" type="VBoxContainer" parent="CanvasLayer" unique_id=620208954]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -20.0
+offset_right = 90.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Gioca" type="Button" parent="CanvasLayer/VboxMM" unique_id=394183569]
+layout_mode = 2
+text = "Gioca"
+
+[node name="Opzioni" type="Button" parent="CanvasLayer/VboxMM" unique_id=1390220407]
+layout_mode = 2
+text = "Opzioni"
+
+[node name="Esci" type="Button" parent="CanvasLayer/VboxMM" unique_id=1281221827]
+layout_mode = 2
+text = "Esci dal gioco"
+
+[node name="gioca_MM" type="CanvasLayer" parent="." unique_id=143443246]
+visible = false
+
+[node name="Panel" type="Panel" parent="gioca_MM" unique_id=1550934416]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Titolo" type="Label" parent="gioca_MM/Panel" unique_id=298055454]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -150.0
+offset_top = 40.0
+offset_right = 150.0
+offset_bottom = 70.0
+grow_horizontal = 2
+theme_override_font_sizes/font_size = 27
+text = "Scegli il livello"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxLivelli" type="VBoxContainer" parent="gioca_MM/Panel" unique_id=888079033]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -60.0
+offset_right = 90.0
+offset_bottom = 90.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Tutorial" type="Button" parent="gioca_MM/Panel/VBoxLivelli" unique_id=1386449582]
+layout_mode = 2
+text = "Tutorial"
+
+[node name="Livello1" type="Button" parent="gioca_MM/Panel/VBoxLivelli" unique_id=1076654777]
+layout_mode = 2
+text = "Livello 1"
+
+[node name="Livello2" type="Button" parent="gioca_MM/Panel/VBoxLivelli" unique_id=1083525240]
+layout_mode = 2
+text = "Livello 2"
+
+[node name="Spazio" type="Control" parent="gioca_MM/Panel/VBoxLivelli" unique_id=1510404974]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="Indietro" type="Button" parent="gioca_MM/Panel/VBoxLivelli" unique_id=1067549079]
+layout_mode = 2
+text = "Indietro"
+
+[node name="options_MM" type="CanvasLayer" parent="." unique_id=1094517984]
+visible = false
+
+[node name="Panel" type="Panel" parent="options_MM" unique_id=39647907]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="options_MM/Panel" unique_id=101646061]
+z_index = 1
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 466.0
+offset_bottom = 35.0
+theme_override_constants/separation = 8
+
+[node name="Comandi" type="Button" parent="options_MM/Panel/HBoxContainer" unique_id=2033592256]
+layout_mode = 2
+text = "Comandi"
+
+[node name="Suono" type="Button" parent="options_MM/Panel/HBoxContainer" unique_id=1690487113]
+layout_mode = 2
+text = "Suono"
+
+[node name="Indietro" type="Button" parent="options_MM/Panel/HBoxContainer" unique_id=347162382]
+layout_mode = 2
+text = "Indietro"
+
+[node name="comandi_menu" type="CanvasLayer" parent="." unique_id=1871751144]
+layer = 3
+visible = false
+
+[node name="Panel" type="Panel" parent="comandi_menu" unique_id=162999902]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 45.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Riquadro_trasparente")
+
+[node name="SchemaComandi" type="Control" parent="comandi_menu/Panel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 610.0
+offset_bottom = 298.0
+script = ExtResource("5_tabella")
+
+[node name="suono_menu" type="CanvasLayer" parent="." unique_id=838671250]
+layer = 3
+visible = false
+
+[node name="Panel" type="Panel" parent="suono_menu" unique_id=1227409817]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 45.0
+offset_right = -10.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("Riquadro_trasparente")
+
+[node name="GridVolumi" type="GridContainer" parent="suono_menu/Panel" unique_id=318831496]
+layout_mode = 0
+offset_left = 20.0
+offset_top = 20.0
+offset_right = 380.0
+offset_bottom = 140.0
+theme_override_constants/h_separation = 20
+theme_override_constants/v_separation = 16
+columns = 2
+
+[node name="LabelGenerale" type="Label" parent="suono_menu/Panel/GridVolumi" unique_id=1334908958]
+layout_mode = 2
+text = "Volume generale"
+
+[node name="SliderGenerale" type="HSlider" parent="suono_menu/Panel/GridVolumi" unique_id=199796952]
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="LabelMusica" type="Label" parent="suono_menu/Panel/GridVolumi" unique_id=1999026674]
+layout_mode = 2
+text = "Musica"
+
+[node name="SliderMusica" type="HSlider" parent="suono_menu/Panel/GridVolumi" unique_id=833331047]
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="LabelEffetti" type="Label" parent="suono_menu/Panel/GridVolumi" unique_id=431002474]
+layout_mode = 2
+text = "Effetti sonori"
+
+[node name="SliderEffetti" type="HSlider" parent="suono_menu/Panel/GridVolumi" unique_id=1721236890]
+custom_minimum_size = Vector2(200, 16)
+layout_mode = 2
+size_flags_vertical = 4
+max_value = 1.0
+step = 0.05
+value = 1.0
+
+[node name="switch_focus" type="AudioStreamPlayer" parent="." unique_id=139898961]
+stream = ExtResource("2_focus")
+bus = &"Effetti"
+
+[node name="musica_menu" type="AudioStreamPlayer" parent="." unique_id=58172235]
+stream = ExtResource("4_musica")
+volume_db = -6.0
+bus = &"Musica"
+
+[connection signal="pressed" from="CanvasLayer/VboxMM/Gioca" to="." method="_on_gioca_pressed"]
+[connection signal="pressed" from="CanvasLayer/VboxMM/Opzioni" to="." method="_on_opzioni_pressed"]
+[connection signal="pressed" from="CanvasLayer/VboxMM/Esci" to="." method="_on_esci_pressed"]
+[connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Tutorial" to="." method="_on_tutorial_pressed"]
+[connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello1" to="." method="_on_livello_1_pressed"]
+[connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello2" to="." method="_on_livello_2_pressed"]
+[connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Indietro" to="." method="_on_indietro_gioca_pressed"]
+[connection signal="pressed" from="options_MM/Panel/HBoxContainer/Comandi" to="." method="_on_comandi_pressed"]
+[connection signal="pressed" from="options_MM/Panel/HBoxContainer/Suono" to="." method="_on_suono_pressed"]
+[connection signal="pressed" from="options_MM/Panel/HBoxContainer/Indietro" to="." method="_on_indietro_opzioni_pressed"]
+[connection signal="value_changed" from="suono_menu/Panel/GridVolumi/SliderGenerale" to="." method="_on_slider_generale_value_changed"]
+[connection signal="value_changed" from="suono_menu/Panel/GridVolumi/SliderMusica" to="." method="_on_slider_musica_value_changed"]
+[connection signal="value_changed" from="suono_menu/Panel/GridVolumi/SliderEffetti" to="." method="_on_slider_effetti_value_changed"]

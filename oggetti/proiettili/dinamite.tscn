@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://oggetti/proiettili/bomba.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Items/Projectile/Dynamite.png" id="2_tex"]
+
+[node name="Dinamite" type="Node2D"]
+z_index = 1
+script = ExtResource("1_script")
+rotazione_in_volo = 10.0
+
+[node name="Grafica" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")

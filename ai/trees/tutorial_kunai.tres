@@ -1,0 +1,212 @@
+[gd_resource type="BehaviorTree" format=3 uid="uid://cucpv0cq54gyl"]
+
+[ext_resource type="Script" uid="uid://kkpcos0vkqen" path="res://ai/tasks/esegui_azione.gd" id="1_esegui"]
+
+[sub_resource type="BlackboardPlan" id="BlackboardPlan_1"]
+var/dist_giocatore/name = &"dist_giocatore"
+var/dist_giocatore/type = 3
+var/dist_giocatore/value = 9999.0
+var/dist_giocatore/hint = 0
+var/dist_giocatore/hint_string = ""
+var/puo_attaccare/name = &"puo_attaccare"
+var/puo_attaccare/type = 1
+var/puo_attaccare/value = false
+var/puo_attaccare/hint = 0
+var/puo_attaccare/hint_string = ""
+var/hp_self/name = &"hp_self"
+var/hp_self/type = 3
+var/hp_self/value = 1.0
+var/hp_self/hint = 0
+var/hp_self/hint_string = ""
+var/tempo_da_colpo/name = &"tempo_da_colpo"
+var/tempo_da_colpo/type = 3
+var/tempo_da_colpo/value = 99.0
+var/tempo_da_colpo/hint = 0
+var/tempo_da_colpo/hint_string = ""
+var/giocatore_attacca/name = &"giocatore_attacca"
+var/giocatore_attacca/type = 1
+var/giocatore_attacca/value = false
+var/giocatore_attacca/hint = 0
+var/giocatore_attacca/hint_string = ""
+var/puo_schivare/name = &"puo_schivare"
+var/puo_schivare/type = 1
+var/puo_schivare/value = false
+var/puo_schivare/hint = 0
+var/puo_schivare/hint_string = ""
+var/puo_lanciare/name = &"puo_lanciare"
+var/puo_lanciare/type = 1
+var/puo_lanciare/value = false
+var/puo_lanciare/hint = 0
+var/puo_lanciare/hint_string = ""
+var/puo_ventaglio/name = &"puo_ventaglio"
+var/puo_ventaglio/type = 1
+var/puo_ventaglio/value = false
+var/puo_ventaglio/hint = 0
+var/puo_ventaglio/hint_string = ""
+var/puo_assalto/name = &"puo_assalto"
+var/puo_assalto/type = 1
+var/puo_assalto/value = false
+var/puo_assalto/hint = 0
+var/puo_assalto/hint_string = ""
+var/puo_kunai_esplosivo/name = &"puo_kunai_esplosivo"
+var/puo_kunai_esplosivo/type = 1
+var/puo_kunai_esplosivo/value = false
+var/puo_kunai_esplosivo/hint = 0
+var/puo_kunai_esplosivo/hint_string = ""
+var/puo_raffica_kunai/name = &"puo_raffica_kunai"
+var/puo_raffica_kunai/type = 1
+var/puo_raffica_kunai/value = false
+var/puo_raffica_kunai/hint = 0
+var/puo_raffica_kunai/hint_string = ""
+
+[sub_resource type="BTComment" id="BTComment_1"]
+custom_name = "Azioni di base + RAFFICA di kunai (il giocatore impara a deviarli con i propri lanciabili)."
+
+[sub_resource type="BBVariant" id="BBVariant_2"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_3"]
+variable = &"giocatore_attacca"
+value = SubResource("BBVariant_2")
+
+[sub_resource type="BBVariant" id="BBVariant_4"]
+type = 3
+saved_value = 30.0
+resource_name = "30.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_5"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_4")
+
+[sub_resource type="BBVariant" id="BBVariant_6"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_7"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_6")
+
+[sub_resource type="BTAction" id="BTAction_8"]
+script = ExtResource("1_esegui")
+azione = 5
+
+[sub_resource type="BTSequence" id="BTSequence_9"]
+custom_name = "Ramo SCHIVA (il giocatore attacca da vicino)"
+children = [SubResource("BTCheckVar_3"), SubResource("BTCheckVar_5"), SubResource("BTCheckVar_7"), SubResource("BTAction_8")]
+
+[sub_resource type="BBVariant" id="BBVariant_10"]
+type = 3
+saved_value = 0.8
+resource_name = "0.8"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_11"]
+variable = &"tempo_da_colpo"
+check_type = 1
+value = SubResource("BBVariant_10")
+
+[sub_resource type="BTAction" id="BTAction_12"]
+script = ExtResource("1_esegui")
+azione = 2
+
+[sub_resource type="BTSequence" id="BTSequence_13"]
+custom_name = "Ramo INDIETREGGIA (appena colpito)"
+children = [SubResource("BTCheckVar_11"), SubResource("BTAction_12")]
+
+[sub_resource type="BBVariant" id="BBVariant_14"]
+type = 3
+saved_value = 17.0
+resource_name = "17.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_15"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_14")
+
+[sub_resource type="BBVariant" id="BBVariant_16"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_17"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_16")
+
+[sub_resource type="BTAction" id="BTAction_18"]
+script = ExtResource("1_esegui")
+azione = 4
+
+[sub_resource type="BTSequence" id="BTSequence_19"]
+custom_name = "Ramo ATTACCO (katana)"
+children = [SubResource("BTCheckVar_15"), SubResource("BTCheckVar_17"), SubResource("BTAction_18")]
+
+[sub_resource type="BBVariant" id="BBVariant_20"]
+type = 3
+saved_value = 35.0
+resource_name = "35.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_21"]
+variable = &"dist_giocatore"
+check_type = 3
+value = SubResource("BBVariant_20")
+
+[sub_resource type="BBVariant" id="BBVariant_22"]
+type = 3
+saved_value = 140.0
+resource_name = "140.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_23"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_22")
+
+[sub_resource type="BBVariant" id="BBVariant_24"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_25"]
+variable = &"puo_raffica_kunai"
+value = SubResource("BBVariant_24")
+
+[sub_resource type="BTAction" id="BTAction_26"]
+script = ExtResource("1_esegui")
+azione = 10
+
+[sub_resource type="BTSequence" id="BTSequence_27"]
+custom_name = "Ramo RAFFICA DI KUNAI (media distanza)"
+children = [SubResource("BTCheckVar_21"), SubResource("BTCheckVar_23"), SubResource("BTCheckVar_25"), SubResource("BTAction_26")]
+
+[sub_resource type="BBVariant" id="BBVariant_28"]
+type = 3
+saved_value = 220.0
+resource_name = "220.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_29"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_28")
+
+[sub_resource type="BTAction" id="BTAction_30"]
+script = ExtResource("1_esegui")
+azione = 1
+
+[sub_resource type="BTSequence" id="BTSequence_31"]
+custom_name = "Ramo INSEGUIMENTO"
+children = [SubResource("BTCheckVar_29"), SubResource("BTAction_30")]
+
+[sub_resource type="BTAction" id="BTAction_32"]
+custom_name = "Riserva: Esegui ATTENDI"
+script = ExtResource("1_esegui")
+
+[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_33"]
+custom_name = "Scegli comportamento (priorità dall'alto)"
+children = [SubResource("BTComment_1"), SubResource("BTSequence_9"), SubResource("BTSequence_13"), SubResource("BTSequence_19"), SubResource("BTSequence_27"), SubResource("BTSequence_31"), SubResource("BTAction_32")]
+
+[resource]
+description = "Tutorial, nemico 2: azioni di base + raffica di kunai."
+blackboard_plan = SubResource("BlackboardPlan_1")
+root_task = SubResource("BTDynamicSelector_33")

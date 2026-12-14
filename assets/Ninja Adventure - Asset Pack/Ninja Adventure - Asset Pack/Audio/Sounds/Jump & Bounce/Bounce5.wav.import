@@ -1,0 +1,24 @@
+[remap]
+
+importer="wav"
+type="AudioStreamWAV"
+uid="uid://d3gcu22s7wolb"
+path="res://.godot/imported/Bounce5.wav-784d41e7db60cd3236d8bbbd585f586e.sample"
+
+[deps]
+
+source_file="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Audio/Sounds/Jump & Bounce/Bounce5.wav"
+dest_files=["res://.godot/imported/Bounce5.wav-784d41e7db60cd3236d8bbbd585f586e.sample"]
+
+[params]
+
+force/8_bit=false
+force/mono=false
+force/max_rate=false
+force/max_rate_hz=44100
+edit/trim=false
+edit/normalize=false
+edit/loop_mode=0
+edit/loop_begin=0
+edit/loop_end=-1
+compress/mode=2

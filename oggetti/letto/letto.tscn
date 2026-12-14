@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://oggetti/letto/letto.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Backgrounds/Tilesets/tileset_bed.png" id="2_letti"]
+
+[sub_resource type="AtlasTexture" id="Atlas_letto"]
+atlas = ExtResource("2_letti")
+region = Rect2(112, 48, 32, 48)
+
+[sub_resource type="RectangleShape2D" id="Forma_corpo"]
+size = Vector2(28, 40)
+
+[sub_resource type="RectangleShape2D" id="Forma_zona"]
+size = Vector2(40, 54)
+
+[node name="Letto" type="StaticBody2D"]
+script = ExtResource("1_script")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = SubResource("Atlas_letto")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 2)
+shape = SubResource("Forma_corpo")
+
+[node name="ZonaRiposo" type="Area2D" parent="."]
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ZonaRiposo"]
+position = Vector2(0, 2)
+shape = SubResource("Forma_zona")
+
+[node name="Suggerimento" type="Node2D" parent="."]
+z_index = 5
+position = Vector2(0, -36)
+
+[node name="Icona" type="Sprite2D" parent="Suggerimento"]
+position = Vector2(-14, 0)
+
+[node name="Testo" type="Label" parent="Suggerimento"]
+offset_left = -4.0
+offset_top = -6.0
+offset_right = 40.0
+offset_bottom = 6.0
+theme_override_colors/font_color = Color(1, 0.95, 0.85, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 9
+text = "Riposa"
+vertical_alignment = 1
