@@ -6,7 +6,8 @@ extends Node
 ## I tasti stanno in comandi_boss.gd.
 ##
 ##  - Levetta: il boss si muove liberamente; il movimento vale come INSEGUI, AGGIRA o
-##    INDIETREGGIA a seconda dell'angolo rispetto al bersaglio (con la rispettiva velocità).
+##    INDIETREGGIA a seconda dell'angolo rispetto al bersaglio, sempre alla stessa velocità.
+##  - Schivata: nella direzione della levetta; a levetta ferma è SCHIVA_INDIETRO.
 ##  - Tasto: l'azione parte subito. Se il boss è occupato, il comando
 ##    resta prenotato per un attimo (TEMPO_PRENOTAZIONE).
 ##  - Catena: le azioni partono una dopo l'altra. Se il boss viene interrotto, il resto
@@ -17,6 +18,8 @@ const SOGLIA_GRILLETTO := 0.5
 const TEMPO_PRENOTAZIONE := 0.25   ## secondi in cui un comando dato troppo presto resta valido
 const ANGOLO_INSEGUI := 45.0       ## gradi: entro questo angolo dal bersaglio il movimento è INSEGUI
 const ANGOLO_INDIETREGGIA := 135.0 ## oltre questo angolo è INDIETREGGIA; in mezzo è AGGIRA
+
+@export var velocita_movimento := 80.0   ## velocità del boss guidato (80 = come il giocatore)
 
 var dispositivo := -1              ## controller da ascoltare (-1 = tutti)
 var boss: Nemico
@@ -73,6 +76,7 @@ func _physics_process(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.is_dead:
 		return
 	boss.direzione_guida = _levetta()
+	boss.velocita_guida = velocita_movimento
 	_tempo_prenotato -= delta
 	if _tempo_prenotato <= 0.0:
 		_prenotato = ""
@@ -93,7 +97,10 @@ func _azioni(tasto: String) -> Array:
 	var dati: Dictionary = ComandiBoss.BOSS[id_boss]
 	if dati["catene"].has(tasto):
 		return dati["catene"][tasto].duplicate()
-	return [dati["comandi"][tasto]]
+	var azione: Nemico.Azione = dati["comandi"][tasto]
+	if azione == Nemico.Azione.SCHIVA and boss.direzione_guida == Vector2.ZERO:
+		azione = Nemico.Azione.SCHIVA_INDIETRO
+	return [azione]
 
 
 ## A quale azione continua corrisponde il movimento della levetta

@@ -71,6 +71,7 @@ signal morto
 @export var forza_contraccolpo := 50.0
 @export var ricarica_attacco := 0.45  ## secondi minimi tra due attacchi
 @export var velocita_animazione_attacco := 1.8  ## 1 = velocità originale; più alto = colpo più rapido
+@export var velocita_animazione_schivata := 1.0  ## 1 = velocità originale della capriola
 @export var ricarica_schivata := 1.5  ## secondi minimi tra due schivate
 @export var distanza_minima := 13.0   ## sotto questa distanza Insegui si ferma
 
@@ -159,6 +160,7 @@ var last_dir := "down"
 var bersaglio: Node2D = null
 var guidato := false                 ## true: lo comanda una persona (vedi guida_boss.gd), non il Behavior Tree
 var direzione_guida := Vector2.ZERO  ## se guidato: dove spinge la levetta (lunghezza da 0 a 1)
+var velocita_guida := 80.0           ## se guidato: velocità di movimento (la imposta guida_boss.gd)
 
 var _verso_aggiramento := 1.0
 var _direzione_schivata := Vector2.ZERO
@@ -295,12 +297,15 @@ func _inizia_attacco() -> bool:
 
 
 ## SCHIVA: capriola indietro e di lato (a caso a destra o a sinistra).
+## Se il boss è guidato da una persona, SCHIVA va dove spinge la levetta.
 ## SCHIVA_INDIETRO: lontano dal giocatore in linea retta. Hanno la ricarica in comune.
 func _inizia_schivata(azione: Azione) -> bool:
 	var dir := Vector2.DOWN
 	if is_instance_valid(bersaglio):
 		dir = (global_position - bersaglio.global_position).normalized()
-		if azione == Azione.SCHIVA:
+		if azione == Azione.SCHIVA and guidato and direzione_guida != Vector2.ZERO:
+			dir = direzione_guida.normalized()
+		elif azione == Azione.SCHIVA and not guidato:
 			dir = dir.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
 	_direzione_schivata = dir
 	last_dir = Direzioni.da_vettore(dir)
@@ -318,7 +323,7 @@ func _inizia_schivata(azione: Azione) -> bool:
 			_attese[Azione.SCHIVA] = pausa_dopo_serie
 			_schivate_in_serie = 0
 	_attese[Azione.SCHIVA_INDIETRO] = _attese[Azione.SCHIVA]
-	anim.play("roll_" + last_dir)
+	anim.play("roll_" + last_dir, velocita_animazione_schivata)
 	return true
 
 
@@ -551,7 +556,7 @@ func _physics_process(delta: float) -> void:
 		velocity = _contraccolpo
 		_contraccolpo = _contraccolpo.move_toward(Vector2.ZERO, 200.0 * delta)
 	elif guidato and not occupato:
-		velocity = direzione_guida * _velocita_passo()
+		velocity = direzione_guida * velocita_guida
 	else:
 		match azione_corrente:
 			Azione.ATTENDI, Azione.ATTACCA, Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI:
@@ -586,15 +591,6 @@ func _physics_process(delta: float) -> void:
 		last_dir = Direzioni.da_vettore(verso)
 	_aggiorna_animazione()
 	_aggiorna_debug()
-
-
-## Velocità delle azioni continue (le stesse che usa il Behavior Tree)
-func _velocita_passo() -> float:
-	match azione_corrente:
-		Azione.INSEGUI: return velocita_inseguimento
-		Azione.INDIETREGGIA: return velocita_indietreggio
-		Azione.AGGIRA: return velocita_aggiramento
-	return 0.0
 
 
 ## Movimento dell'assalto a seconda della fase; gestisce anche i passaggi di fase a tempo

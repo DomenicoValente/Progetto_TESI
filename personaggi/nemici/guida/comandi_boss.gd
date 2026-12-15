@@ -10,6 +10,14 @@ class_name ComandiBoss
 
 const A := Nemico.Azione
 
+## Parametri di nemico.gd che cambiano quando il boss è guidato (valgono per tutti e due).
+## Sono i valori della schivata del giocatore (giocatore.gd): stessa distanza e stessa durata.
+## Se cambiano lì, vanno cambiati anche qui.
+const PARAMETRI_COMUNI := {
+	"velocita_schivata": 280.0,
+	"velocita_animazione_schivata": 1.35,
+}
+
 const BOSS := {
 	"katana": {
 		"nome": "Maestro della katana",
