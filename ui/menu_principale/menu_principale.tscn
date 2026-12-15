@@ -130,6 +130,10 @@ text = "Livello 1"
 layout_mode = 2
 text = "Livello 2"
 
+[node name="Livello3" type="Button" parent="gioca_MM/Panel/VBoxLivelli"]
+layout_mode = 2
+text = "Livello 3"
+
 [node name="Spazio" type="Control" parent="gioca_MM/Panel/VBoxLivelli" unique_id=1510404974]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
@@ -270,6 +274,7 @@ bus = &"Musica"
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello1" to="." method="_on_livello_1_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello2" to="." method="_on_livello_2_pressed"]
+[connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello3" to="." method="_on_livello_3_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Indietro" to="." method="_on_indietro_gioca_pressed"]
 [connection signal="pressed" from="options_MM/Panel/HBoxContainer/Comandi" to="." method="_on_comandi_pressed"]
 [connection signal="pressed" from="options_MM/Panel/HBoxContainer/Suono" to="." method="_on_suono_pressed"]
