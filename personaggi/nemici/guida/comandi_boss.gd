@@ -86,6 +86,14 @@ const NOMI_AZIONI := {
 }
 
 
+## Nomi corti per i riquadri dell'HUD (ui/hud_boss)
+const NOMI_BREVI := {
+	A.ATTACCA: "Attacco", A.SCHIVA: "Schivata", A.LANCIA: "Shuriken", A.VENTAGLIO: "Ventaglio",
+	A.ASSALTO: "Assalto", A.KUNAI_ESPLOSIVO: "K. espl.", A.RAFFICA_KUNAI: "Raffica",
+	A.SCATTO: "Scatto", A.VORTICE: "Vortice",
+}
+
+
 ## Le azioni di un tasto: una sola, oppure quelle della catena. In modalità sessione la
 ## schivata è sempre SCHIVA, l'unica che conosce il Behavior Tree scritto a mano.
 static func azioni(id: String, tasto: String, sessione: bool) -> Array:

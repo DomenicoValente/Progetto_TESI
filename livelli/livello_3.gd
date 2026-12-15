@@ -39,6 +39,7 @@ func _interpreta(id: String) -> void:
 	add_child(boss)
 	boss.morto.connect(_on_boss_morto.bind(boss, id))
 	guida.guida(boss, id)
+	$HudBoss.mostra(guida)
 
 
 func _on_boss_morto(caduto: Nemico, id: String) -> void:

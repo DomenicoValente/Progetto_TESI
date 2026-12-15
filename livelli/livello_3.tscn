@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" path="res://personaggi/nemici/manichino/manichino.tscn" id="3_manichino"]
 [ext_resource type="Script" path="res://personaggi/nemici/guida/guida_boss.gd" id="4_guida"]
 [ext_resource type="PackedScene" path="res://ui/menu_boss/menu_boss.tscn" id="5_menu"]
+[ext_resource type="PackedScene" path="res://ui/hud_boss/hud_boss.tscn" id="6_hud"]
 
 [sub_resource type="RectangleShape2D" id="Muro_orizzontale"]
 size = Vector2(640, 16)
@@ -58,5 +59,7 @@ position_smoothing_speed = 8.0
 
 [node name="GuidaBoss" type="Node" parent="."]
 script = ExtResource("4_guida")
+
+[node name="HudBoss" parent="." instance=ExtResource("6_hud")]
 
 [node name="MenuBoss" parent="." instance=ExtResource("5_menu")]
