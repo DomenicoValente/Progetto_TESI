@@ -22,7 +22,7 @@ const BOSS := {
 	"katana": {
 		"nome": "Maestro della katana",
 		"scena": "res://personaggi/nemici/boss_katana/boss_katana.tscn",
-		"parametri": {"scatti_per_catena": 3},   # catena 2: sempre tre scatti di fila
+		"allenamento": {"scatti_per_catena": 3},   # solo in allenamento: sempre tre scatti
 		"comandi": {
 			"L2": A.LANCIA,
 			"R2": A.SCHIVA,
@@ -41,7 +41,7 @@ const BOSS := {
 	"ninja": {
 		"nome": "Maestro Ninja",
 		"scena": "res://personaggi/nemici/boss_ninja/boss_ninja.tscn",
-		"parametri": {},
+		"allenamento": {},
 		"comandi": {
 			"L2": A.LANCIA,
 			"L1": A.VENTAGLIO,
@@ -81,9 +81,19 @@ const ICONE := {
 const NOMI_AZIONI := {
 	A.ATTACCA: "Attacco", A.SCHIVA: "Schivata", A.LANCIA: "Shuriken", A.VENTAGLIO: "Ventaglio",
 	A.ASSALTO: "Assalto", A.KUNAI_ESPLOSIVO: "Kunai esplosivo", A.RAFFICA_KUNAI: "Raffica di kunai",
-	A.SCATTO: "Scatto", A.VORTICE: "Vortice", A.CATENA_SCATTI: "Catena di 3 scatti",
+	A.SCATTO: "Scatto", A.VORTICE: "Vortice", A.CATENA_SCATTI: "Catena di scatti",
 	A.SCHIVA_INDIETRO: "Schivata indietro",
 }
+
+
+## Le azioni di un tasto: una sola, oppure quelle della catena. In modalità sessione la
+## schivata è sempre SCHIVA, l'unica che conosce il Behavior Tree scritto a mano.
+static func azioni(id: String, tasto: String, sessione: bool) -> Array:
+	var dati: Dictionary = BOSS[id]
+	var elenco: Array = dati["catene"][tasto].duplicate() if dati["catene"].has(tasto) else [dati["comandi"][tasto]]
+	if sessione:
+		elenco = elenco.map(func(azione): return A.SCHIVA if azione == A.SCHIVA_INDIETRO else azione)
+	return elenco
 
 
 ## Testo da mostrare per un comando, es. "Scatto + Attacco"

@@ -3,14 +3,19 @@ extends Node
 ## Fa comandare un boss a una persona con il controller, al posto del Behavior Tree.
 ## Sostituisce SOLO la decisione: percezione ed esecuzione restano quelle di nemico.gd
 ## (stessa mira automatica). I tasti stanno in comandi_boss.gd.
-## Tre opzioni decidono le regole: spente tutte e tre, il boss guidato ha le ricariche,
-## le velocità e la lunghezza della schivata dei boss comandati dal Behavior Tree.
 ##
-##  - Levetta: il boss si muove liberamente; il movimento vale come INSEGUI, AGGIRA o
-##    INDIETREGGIA a seconda dell'angolo rispetto al bersaglio.
-##  - Schivata: nella direzione della levetta; a levetta ferma è SCHIVA_INDIETRO.
-##  - Tasto: l'azione parte subito. Se il boss è occupato (o in ricarica), il comando
-##    resta prenotato per un attimo (TEMPO_PRENOTAZIONE).
+## Due modalità (modalita_sessione):
+##  - SESSIONE, per registrare: il boss ha le stesse regole di quando lo comanda il Behavior
+##    Tree scritto a mano. Le azioni passano da esegui(), con ricariche, velocità e schivata
+##    del boss. Una catena parte solo se tutte le sue azioni sono pronte, e le consuma.
+##  - ALLENAMENTO, per fare pratica: valgono le opzioni del gruppo "Allenamento".
+##
+##  - Levetta: il movimento vale come INSEGUI, AGGIRA o INDIETREGGIA a seconda dell'angolo
+##    rispetto al bersaglio (ATTENDI a levetta ferma).
+##  - Schivata: in sessione è quella del boss (indietro e di lato, a caso); in allenamento
+##    segue la levetta, e a levetta ferma è SCHIVA_INDIETRO.
+##  - Tasto: se il boss è occupato (o in ricarica), il comando resta prenotato per un
+##    attimo (TEMPO_PRENOTAZIONE).
 ##  - Catena: le azioni partono una dopo l'altra. Se il boss viene interrotto, il resto
 ##    della catena si annulla.
 
@@ -20,12 +25,12 @@ const TEMPO_PRENOTAZIONE := 0.25   ## secondi in cui un comando dato troppo pres
 const ANGOLO_INSEGUI := 45.0       ## gradi: entro questo angolo dal bersaglio il movimento è INSEGUI
 const ANGOLO_INDIETREGGIA := 135.0 ## oltre questo angolo è INDIETREGGIA; in mezzo è AGGIRA
 
-@export_group("Ricariche")
+@export var modalita_sessione := true        ## true: regole del Behavior Tree; le opzioni qui sotto non contano
+
+@export_group("Allenamento")
 @export var senza_ricariche := true          ## false: valgono le ricariche dei boss
 @export var ricarica_catene := 3.0           ## con le ricariche attive: secondi dalla fine di una catena a quando si può rifare.
 											 ## Ogni catena ha il suo conto, separato da quelli delle azioni
-
-@export_group("Movimento")
 @export var velocita_come_giocatore := true  ## false: velocità del boss (insegui, aggira e indietreggia sono diverse)
 @export var velocita_movimento := 80.0       ## con velocita_come_giocatore (80 = quella del giocatore)
 @export var schivata_come_giocatore := true  ## false: lunghezza della schivata del boss
@@ -53,12 +58,19 @@ func guida(nuovo_boss: Nemico, id: String) -> void:
 	_attese_catene = {}
 	_annulla()
 	boss.guidato = true
-	if schivata_come_giocatore:
-		for parametro in ComandiBoss.SCHIVATA_GIOCATORE:
-			boss.set(parametro, ComandiBoss.SCHIVATA_GIOCATORE[parametro])
+	if not modalita_sessione:
+		boss.schivata_con_levetta = true
+		_imposta(ComandiBoss.BOSS[id]["allenamento"])
+		if schivata_come_giocatore:
+			_imposta(ComandiBoss.SCHIVATA_GIOCATORE)
 	if boss.bt_player:
 		boss.bt_player.active = false
 	boss.azione_interrotta.connect(func(_azione): _annulla())
+
+
+func _imposta(parametri: Dictionary) -> void:
+	for parametro in parametri:
+		boss.set(parametro, parametri[parametro])
 
 
 func _annulla() -> void:
@@ -101,7 +113,7 @@ func _physics_process(delta: float) -> void:
 	if boss.occupato:
 		return
 	if not _catena.is_empty():
-		if boss.esegui_senza_ricarica(_catena.pop_front()):
+		if _esegui(_catena.pop_front()):
 			return
 		_annulla()
 	_in_catena = false
@@ -109,27 +121,52 @@ func _physics_process(delta: float) -> void:
 		_prenotato = ""
 		return
 	var movimento := _movimento(boss.direzione_guida)
-	boss.velocita_guida = velocita_movimento if velocita_come_giocatore else _velocita_boss(movimento)
+	boss.velocita_guida = velocita_movimento if velocita_come_giocatore and not modalita_sessione else _velocita_boss(movimento)
 	boss.esegui(movimento)
 
 
 ## Fa partire l'azione o la catena di un tasto; false se è ancora in ricarica
 func _avvia(tasto: String) -> bool:
-	var dati: Dictionary = ComandiBoss.BOSS[id_boss]
-	if dati["comandi"].has(tasto):
-		var azione: Nemico.Azione = dati["comandi"][tasto]
-		if azione == Nemico.Azione.SCHIVA and boss.direzione_guida == Vector2.ZERO:
-			azione = Nemico.Azione.SCHIVA_INDIETRO
-		return boss.esegui_senza_ricarica(azione) if senza_ricariche else boss.esegui(azione)
-	if not senza_ricariche and _attese_catene.get(tasto, 0.0) > 0.0:
+	if attesa(tasto) > 0.0:
 		return false
-	_catena = dati["catene"][tasto].duplicate()
-	if not boss.esegui_senza_ricarica(_catena.pop_front()):
+	var azioni := ComandiBoss.azioni(id_boss, tasto, modalita_sessione)
+	if not _e_catena(tasto):
+		if not modalita_sessione and azioni[0] == Nemico.Azione.SCHIVA and boss.direzione_guida == Vector2.ZERO:
+			azioni[0] = Nemico.Azione.SCHIVA_INDIETRO
+		return _esegui(azioni[0])
+	_in_catena = true
+	if not _esegui(azioni.pop_front()):
 		_annulla()
 		return false
-	_in_catena = true
+	_catena = azioni
 	_attese_catene[tasto] = ricarica_catene
 	return true
+
+
+## In sessione sempre esegui(), come il Behavior Tree. In allenamento le ricariche delle
+## azioni non contano se sono tolte, né dentro una catena (che ha la sua).
+func _esegui(azione: Nemico.Azione) -> bool:
+	if not modalita_sessione and (senza_ricariche or _in_catena):
+		return boss.esegui_senza_ricarica(azione)
+	return boss.esegui(azione)
+
+
+## Secondi che mancano prima di poter usare un tasto (0 = pronto). Per una catena, in
+## sessione, conta l'azione che ci mette di più.
+func attesa(tasto: String) -> float:
+	if not modalita_sessione:
+		if senza_ricariche:
+			return 0.0
+		if _e_catena(tasto):
+			return _attese_catene.get(tasto, 0.0)
+	var massima := 0.0
+	for azione in ComandiBoss.azioni(id_boss, tasto, modalita_sessione):
+		massima = maxf(massima, boss.attesa(azione))
+	return massima
+
+
+func _e_catena(tasto: String) -> bool:
+	return ComandiBoss.BOSS[id_boss]["catene"].has(tasto)
 
 
 func _velocita_boss(movimento: Nemico.Azione) -> float:

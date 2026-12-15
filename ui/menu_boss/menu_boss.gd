@@ -9,6 +9,8 @@ signal boss_scelto(id: String)   ## "katana" o "ninja" (chiavi di ComandiBoss.BO
 const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
 const COLORE_CATENA := Color(1, 0.84, 0.35)
 
+var sessione := false   ## i comandi mostrati sono quelli della modalità sessione (vedi GuidaBoss)
+
 var _scelto := ""
 
 @onready var finestra: CanvasLayer = $Finestra
@@ -73,9 +75,9 @@ func _mostra_comandi(id: String) -> void:
 		figlio.queue_free()
 	_aggiungi_riga(load(IconeTasti.PAD + "JoystickLeft.png"), "Movimento", Color.WHITE)
 	for tasto in dati["comandi"]:
-		_aggiungi_riga(load(ComandiBoss.ICONE[tasto]), ComandiBoss.NOMI_AZIONI[dati["comandi"][tasto]], Color.WHITE)
+		_aggiungi_riga(load(ComandiBoss.ICONE[tasto]), ComandiBoss.descrizione(ComandiBoss.azioni(id, tasto, sessione)), Color.WHITE)
 	for tasto in dati["catene"]:
-		_aggiungi_riga(load(ComandiBoss.ICONE[tasto]), ComandiBoss.descrizione(dati["catene"][tasto]), COLORE_CATENA)
+		_aggiungi_riga(load(ComandiBoss.ICONE[tasto]), ComandiBoss.descrizione(ComandiBoss.azioni(id, tasto, sessione)), COLORE_CATENA)
 
 
 func _aggiungi_riga(immagine: Texture2D, testo: String, colore: Color) -> void:

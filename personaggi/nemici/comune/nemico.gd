@@ -160,6 +160,7 @@ var last_dir := "down"
 var bersaglio: Node2D = null
 var guidato := false                 ## true: lo comanda una persona (vedi guida_boss.gd), non il Behavior Tree
 var direzione_guida := Vector2.ZERO  ## se guidato: dove spinge la levetta (lunghezza da 0 a 1)
+var schivata_con_levetta := false    ## se guidato in allenamento: SCHIVA segue la levetta
 var velocita_guida := 80.0           ## se guidato: velocità di movimento (la imposta guida_boss.gd)
 
 var _verso_aggiramento := 1.0
@@ -276,6 +277,11 @@ func puo(azione: Azione) -> bool:
 	return not occupato and not is_dead and _attese[azione] <= 0.0
 
 
+## Secondi di ricarica rimasti per un'azione a durata (0 = pronta)
+func attesa(azione: Azione) -> float:
+	return _attese[azione]
+
+
 func _avvia_ricarica(azione: Azione) -> void:
 	_attese[azione] = get(AZIONI_A_DURATA[azione]["ricarica"])
 
@@ -297,15 +303,15 @@ func _inizia_attacco() -> bool:
 
 
 ## SCHIVA: capriola indietro e di lato (a caso a destra o a sinistra).
-## Se il boss è guidato da una persona, SCHIVA va dove spinge la levetta.
+## Con schivata_con_levetta (solo boss guidato) SCHIVA va dove spinge la levetta.
 ## SCHIVA_INDIETRO: lontano dal giocatore in linea retta. Hanno la ricarica in comune.
 func _inizia_schivata(azione: Azione) -> bool:
 	var dir := Vector2.DOWN
 	if is_instance_valid(bersaglio):
 		dir = (global_position - bersaglio.global_position).normalized()
-		if azione == Azione.SCHIVA and guidato and direzione_guida != Vector2.ZERO:
+		if azione == Azione.SCHIVA and schivata_con_levetta and direzione_guida != Vector2.ZERO:
 			dir = direzione_guida.normalized()
-		elif azione == Azione.SCHIVA and not guidato:
+		elif azione == Azione.SCHIVA and not schivata_con_levetta:
 			dir = dir.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
 	_direzione_schivata = dir
 	last_dir = Direzioni.da_vettore(dir)

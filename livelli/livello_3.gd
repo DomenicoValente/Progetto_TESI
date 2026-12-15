@@ -17,6 +17,7 @@ var boss: Nemico
 
 func _ready() -> void:
 	$MenuBoss.boss_scelto.connect(_interpreta)
+	$MenuBoss.sessione = guida.modalita_sessione
 	$MenuBoss.apri()
 
 
@@ -33,8 +34,6 @@ func _interpreta(id: String) -> void:
 		lanciabile.queue_free()
 	var dati: Dictionary = ComandiBoss.BOSS[id]
 	boss = load(dati["scena"]).instantiate()
-	for parametro in dati["parametri"]:
-		boss.set(parametro, dati["parametri"][parametro])
 	boss.attivo_all_inizio = false   # il Behavior Tree resta spento
 	boss.position = PARTENZA_BOSS
 	add_child(boss)
