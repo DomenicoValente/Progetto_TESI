@@ -84,18 +84,12 @@ func _ready() -> void:
 		indietro_comandi.focus_neighbor_bottom = indietro_comandi.get_path_to(scheda))
 	indietro_comandi.focus_neighbor_top = indietro_comandi.get_path_to(schema.scheda_attiva())
 	indietro_comandi.focus_neighbor_bottom = indietro_comandi.get_path_to(schema.scheda_attiva())
-	slider_generale.value_changed.connect(_imposta_volume.bind("Master"))
-	slider_musica.value_changed.connect(_imposta_volume.bind("Musica"))
-	slider_effetti.value_changed.connect(_imposta_volume.bind("Effetti"))
+	slider_generale.value_changed.connect(func(valore): UtilitaMenu.imposta_volume("Master", valore))
+	slider_musica.value_changed.connect(func(valore): UtilitaMenu.imposta_volume("Musica", valore))
+	slider_effetti.value_changed.connect(func(valore): UtilitaMenu.imposta_volume("Effetti", valore))
 
 	# effetto sonoro quando cambia il pulsante selezionato (come nel menu principale)
-	var coda: Array[Node] = [self]
-	while coda.size() > 0:
-		var nodo: Node = coda.pop_front()
-		for figlio in nodo.get_children():
-			if figlio is Button or figlio is HSlider:
-				figlio.focus_entered.connect($switch_focus.play)
-			coda.append(figlio)
+	UtilitaMenu.collega_suono_focus(self, $switch_focus, true)
 
 
 func aperto() -> bool:
@@ -306,9 +300,9 @@ func _on_torna_al_titolo() -> void:
 func _apri_sottomenu(sottomenu: CanvasLayer) -> void:
 	sottomenu.visible = true
 	if sottomenu == suono_menu:
-		slider_generale.set_value_no_signal(db_to_linear(AudioServer.get_bus_volume_db(0)))
-		slider_musica.set_value_no_signal(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica"))))
-		slider_effetti.set_value_no_signal(db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Effetti"))))
+		slider_generale.set_value_no_signal(UtilitaMenu.volume("Master"))
+		slider_musica.set_value_no_signal(UtilitaMenu.volume("Musica"))
+		slider_effetti.set_value_no_signal(UtilitaMenu.volume("Effetti"))
 		slider_generale.grab_focus()
 	else:
 		$comandi_menu/Pannello/Indietro.grab_focus()
@@ -319,9 +313,3 @@ func _chiudi_sottomenu() -> void:
 	suono_menu.visible = false
 	comandi_menu.visible = false
 	liste["opzioni"].get_node(da_selezionare).grab_focus()
-
-
-func _imposta_volume(valore: float, nome_bus: String) -> void:
-	var bus := AudioServer.get_bus_index(nome_bus)
-	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(valore, 0.0001)))
-	AudioServer.set_bus_mute(bus, valore <= 0.0)
