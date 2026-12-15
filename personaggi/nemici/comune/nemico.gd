@@ -1,11 +1,7 @@
 extends CharacterBody2D
 class_name Nemico
-## Nemico di prova (sprite: NinjaDark, Ninja Adventure, licenza CC0).
-## Importato dal progetto di prova BT_test_1 e adattato a NINJA GAME:
-##  - scala 1 invece di 3: distanze, velocità e hitbox divise per 3
-##  - proiettili: usa quelli condivisi in oggetti/proiettili (bersaglio = "player")
-##  - percezione: "giocatore_attacca" legge `in_attacco` del nuovo giocatore
-##  - il colpo al giocatore passa la posizione del nemico (per il contraccolpo)
+## Script comune a tutti i nemici (boss e ninja del tutorial): ogni scena imposta i propri
+## parametri, gli sprite e il Behavior Tree.
 ## Azioni 11-13 (per il Maestro della katana): SCATTO (capriola verso il giocatore
 ## per chiudere la distanza), VORTICE (attacco rosso: l'attacco caricato del giocatore,
 ## più rapido e più lungo, parabile come l'assalto) e CATENA_SCATTI (2-3 capriole di
@@ -17,8 +13,8 @@ class_name Nemico
 ## stordito (sprite "colpito" fermo) per `durata_stordimento_parata` secondi.
 ##
 ## Questo script è il "CORPO" del nemico: sa ESEGUIRE le azioni, ma non decide
-## quale eseguire. A decidere sarà il Behavior Tree (nodo BTPlayer), oppure,
-## per i test, i tasti 1-6 (vedi controllo_manuale).
+## quale eseguire. A decidere è il Behavior Tree (nodo BTPlayer), oppure,
+## per i test, i tasti numerici (vedi controllo_manuale).
 ##
 ## Due tipi di azione:
 ##  - CONTINUE (Attendi, Insegui, Indietreggia, Aggira): restano attive finché
@@ -273,8 +269,7 @@ func _inizia_attacco() -> bool:
 	occupato = true
 	_colpo_andato_a_segno = false
 	_avvia_ricarica(Azione.ATTACCA)
-	if is_instance_valid(bersaglio):
-		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
+	_guarda_bersaglio()
 	attack_hitbox.position = OFFSET_HITBOX[last_dir]
 	anim.play("attack_" + last_dir, velocita_animazione_attacco)
 	Suoni.riproduci("nemico_attacco")
@@ -314,8 +309,7 @@ func _inizia_lancio(azione: Azione) -> bool:
 	_avvia_ricarica(azione)
 	if azione == Azione.RAFFICA_KUNAI:
 		_kunai_rimasti = kunai_per_raffica
-	if is_instance_valid(bersaglio):
-		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
+	_guarda_bersaglio()
 	# posa d'attacco senza katana: i proiettili partono dalla mano
 	anim.play("throw_" + last_dir, velocita_animazione_raffica if azione == Azione.RAFFICA_KUNAI else 1.0)
 	return true
@@ -381,8 +375,7 @@ func _inizia_preparazione() -> void:
 	Suoni.riproduci("allarme_assalto")
 	_tempo_fase = 0.0
 	_invulnerabile = false
-	if is_instance_valid(bersaglio):
-		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
+	_guarda_bersaglio()
 	anim.play("idle_" + last_dir)
 
 
@@ -390,10 +383,7 @@ func _inizia_carica() -> void:
 	_fase_assalto = "carica"
 	Suoni.riproduci("assalto_carica")
 	_tempo_fase = 0.0
-	anim.offset = Vector2.ZERO   # fine del tremolio
-	anim.modulate = Color.WHITE
-	indicatore.visible = false
-	bagliore.visible = false
+	_spegni_effetti_rossi()
 	var verso := bersaglio.global_position - global_position if is_instance_valid(bersaglio) else -_direzione_schivata
 	_direzione_carica = verso.normalized()
 	_arrivo_carica = global_position + verso + _direzione_carica * distanza_oltre
@@ -424,10 +414,7 @@ func _inizia_recupero() -> void:
 ## Riporta il nemico allo stato normale (fine dell'assalto o interruzione)
 func _pulisci_assalto() -> void:
 	hitbox_shape.set_deferred("disabled", true)
-	anim.offset = Vector2.ZERO
-	anim.modulate = Color.WHITE
-	indicatore.visible = false
-	bagliore.visible = false
+	_spegni_effetti_rossi()
 	_invulnerabile = false
 	if is_instance_valid(bersaglio):
 		remove_collision_exception_with(bersaglio)
@@ -457,13 +444,9 @@ func take_damage(amount: int, _da_posizione: Vector2 = Vector2.INF) -> void:
 		return
 	if azione_corrente == Azione.VORTICE and _fase_vortice == "rotazione":
 		return   # mentre gira incassa i colpi senza fermarsi: va parato o schivato
-	if azione_corrente == Azione.VORTICE:
-		_pulisci_vortice()
 	# il colpo interrompe qualsiasi azione, anche un attacco già iniziato
 	hitbox_shape.set_deferred("disabled", true)
-	if azione_corrente == Azione.ASSALTO:
-		_pulisci_assalto()
-		_fase_assalto = ""
+	_interrompi_attacco_rosso()
 	if azione_corrente in AZIONI_A_DURATA:
 		azione_terminata.emit(azione_corrente)
 	if sempre_addosso:
@@ -594,13 +577,7 @@ func _aggiorna_assalto(delta: float) -> Vector2:
 		"arretra":
 			return _direzione_schivata * velocita_arretramento
 		"preparazione":
-			# guarda sempre il giocatore e trema: lo sprite si sposta a destra e a sinistra
-			if is_instance_valid(bersaglio):
-				var nuova_dir := _dir_da_vettore(bersaglio.global_position - global_position)
-				if nuova_dir != last_dir:
-					last_dir = nuova_dir
-					anim.play("idle_" + last_dir)
-			_effetti_attacco_rosso(durata_preparazione)
+			_aggiorna_preparazione(durata_preparazione)
 			if _tempo_fase >= durata_preparazione:
 				_inizia_carica()
 		"carica":
@@ -646,8 +623,7 @@ func _on_animation_finished() -> void:
 		if azione_corrente == Azione.RAFFICA_KUNAI and _kunai_rimasti > 0:
 			# raffica: un altro lancio, sempre verso il giocatore
 			_proiettile_lanciato = false
-			if is_instance_valid(bersaglio):
-				last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
+			_guarda_bersaglio()
 			anim.play("throw_" + last_dir, velocita_animazione_raffica)
 			anim.frame = 0
 		else:
@@ -676,11 +652,7 @@ func _termina(azione: Azione) -> void:
 ## L'assalto parato: niente danno, il nemico resta stordito con lo sprite "colpito"
 func _stordisci_per_parata() -> void:
 	_colpo_andato_a_segno = true
-	if azione_corrente == Azione.VORTICE:
-		_pulisci_vortice()
-	else:
-		_pulisci_assalto()
-		_fase_assalto = ""
+	_interrompi_attacco_rosso()
 	azione_terminata.emit(azione_corrente)
 	azione_corrente = Azione.ATTENDI
 	stordito = true
@@ -700,11 +672,7 @@ func stordisci(durata: float, da_posizione: Vector2 = Vector2.INF) -> void:
 	if durata <= 0.0 or is_dead or _invulnerabile:
 		return
 	hitbox_shape.set_deferred("disabled", true)
-	if azione_corrente == Azione.VORTICE:
-		_pulisci_vortice()
-	if azione_corrente == Azione.ASSALTO:
-		_pulisci_assalto()
-		_fase_assalto = ""
+	_interrompi_attacco_rosso()
 	_scatti_catena.clear()
 	if azione_corrente in AZIONI_A_DURATA:
 		azione_terminata.emit(azione_corrente)
@@ -728,7 +696,7 @@ func _lampeggia() -> void:
 
 
 func _on_attack_hitbox_body_entered(body: Node2D) -> void:
-	if azione_corrente in [Azione.ASSALTO, Azione.VORTICE] and body.has_method("prova_parata") and body.prova_parata():
+	if azione_corrente in ATTACCHI_ROSSI and body.has_method("prova_parata") and body.prova_parata():
 		_stordisci_per_parata()
 		return
 	if azione_corrente == Azione.VORTICE:
@@ -742,6 +710,12 @@ func _on_attack_hitbox_body_entered(body: Node2D) -> void:
 		_colpo_andato_a_segno = true  # un solo colpo per attacco
 		body.take_damage(danno_assalto if azione_corrente == Azione.ASSALTO else danno_attacco, global_position)
 		hitbox_shape.set_deferred("disabled", true)
+
+
+## Gira il nemico verso il giocatore (se c'è)
+func _guarda_bersaglio() -> void:
+	if is_instance_valid(bersaglio):
+		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
 
 
 func _dir_da_vettore(v: Vector2) -> String:
@@ -777,6 +751,36 @@ func _aggiorna_debug() -> void:
 		return
 	var stato: String = "MORTO" if is_dead else (_etichetta_stordito if _parato else ("COLPITO" if stordito else Azione.keys()[azione_corrente]))
 	debug_label.text = "%s\nHP %d | dist %d" % [stato, current_health, int(distanza_bersaglio()) if is_instance_valid(bersaglio) else -1]
+
+
+# =====================================================================
+#  ATTACCHI ROSSI: parti comuni ad assalto e vortice
+# =====================================================================
+
+## Preparazione: guarda sempre il giocatore e mostra gli effetti di avviso
+func _aggiorna_preparazione(durata: float) -> void:
+	var dir_precedente := last_dir
+	_guarda_bersaglio()
+	if last_dir != dir_precedente:
+		anim.play("idle_" + last_dir)
+	_effetti_attacco_rosso(durata)
+
+
+## Ferma l'attacco rosso in corso (se c'è): colpo subito, parata o stordimento
+func _interrompi_attacco_rosso() -> void:
+	if azione_corrente == Azione.VORTICE:
+		_pulisci_vortice()
+	elif azione_corrente == Azione.ASSALTO:
+		_pulisci_assalto()
+		_fase_assalto = ""
+
+
+## Fine della preparazione o interruzione: via tremolio, lampeggio, "!" e bagliore
+func _spegni_effetti_rossi() -> void:
+	anim.offset = Vector2.ZERO
+	anim.modulate = Color.WHITE
+	indicatore.visible = false
+	bagliore.visible = false
 
 
 ## Effetti della preparazione di un ATTACCO ROSSO (assalto e vortice): lo sprite trema,
@@ -839,12 +843,7 @@ func _aggiorna_vortice(delta: float) -> Vector2:
 	_tempo_fase += delta
 	match _fase_vortice:
 		"preparazione":
-			if is_instance_valid(bersaglio):
-				var nuova_dir := _dir_da_vettore(bersaglio.global_position - global_position)
-				if nuova_dir != last_dir:
-					last_dir = nuova_dir
-					anim.play("idle_" + last_dir)
-			_effetti_attacco_rosso(durata_preparazione_vortice)
+			_aggiorna_preparazione(durata_preparazione_vortice)
 			if _tempo_fase >= durata_preparazione_vortice:
 				_inizia_rotazione()
 		"rotazione":
@@ -882,10 +881,7 @@ func _inizia_rotazione() -> void:
 	_tempo_fase = 0.0
 	_giro_vortice = -1
 	_colpi_messi = 0
-	anim.offset = Vector2.ZERO
-	anim.modulate = Color.WHITE
-	indicatore.visible = false
-	bagliore.visible = false
+	_spegni_effetti_rossi()
 	_direzione_carica = (bersaglio.global_position - global_position).normalized() if is_instance_valid(bersaglio) else Vector2.DOWN
 	if is_instance_valid(bersaglio):
 		add_collision_exception_with(bersaglio)   # gira attraverso il giocatore
@@ -908,10 +904,7 @@ func _inizia_recupero_vortice() -> void:
 func _pulisci_vortice() -> void:
 	hitbox_shape.set_deferred("disabled", true)
 	hitbox_shape.set_deferred("shape", _forma_attacco)
-	anim.offset = Vector2.ZERO
-	anim.modulate = Color.WHITE
-	indicatore.visible = false
-	bagliore.visible = false
+	_spegni_effetti_rossi()
 	_fase_vortice = ""
 	if is_instance_valid(bersaglio):
 		remove_collision_exception_with(bersaglio)
