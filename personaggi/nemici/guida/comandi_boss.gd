@@ -1,8 +1,8 @@
 class_name ComandiBoss
 ## Comandi (controller PS5) dei due boss quando li interpreta una persona.
-##   "comandi": tasto → azione singola, con la sua ricarica (quella del boss)
-##   "catene":  croce direzionale → azioni di fila; ogni catena ha una ricarica propria,
-##              indipendente da quelle delle azioni (vedi guida_boss.gd)
+##   "comandi": tasto → azione singola
+##   "catene":  croce direzionale → azioni di fila
+## Non ci sono ricariche, né per le azioni né per le catene.
 ## Il movimento è sulla levetta sinistra. La mira è automatica: ogni azione si dirige
 ## da sola verso il bersaglio, come quando decide il Behavior Tree.
 ## Per cambiare un comando basta modificare la tabella BOSS (la leggono sia la guida
@@ -51,9 +51,6 @@ const BOSS := {
 		},
 	},
 }
-
-## Numero di ogni catena (come negli schizzi)
-const NUMERO_CATENA := {"su": 1, "destra": 2, "sinistra": 3, "giu": 4}
 
 ## Tasti del controller → nome usato nella tabella
 const PULSANTI := {

@@ -3,8 +3,7 @@ extends Node2D
 ## Nella stanza c'è solo un manichino con vita infinita che fa da bersaglio: sta nel
 ## gruppo "player", quindi mira e colpi del boss funzionano come contro il giocatore.
 ## Il boss si sceglie nel menu dedicato (ui/menu_boss), aperto all'inizio e poi con
-## Options. I comandi stanno in personaggi/nemici/guida/comandi_boss.gd; le ricariche
-## delle catene sono parametri del nodo GuidaBoss.
+## Options. I comandi stanno in personaggi/nemici/guida/comandi_boss.gd.
 
 const PARTENZA_BOSS := Vector2(320, 360)
 const ATTESA_RIPARTENZA := 1.5   ## secondi prima che il boss ritorni, se muore (es. per la sua stessa esplosione)

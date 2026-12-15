@@ -241,9 +241,9 @@ func esegui(azione: Azione) -> bool:
 	return true
 
 
-## Azione dentro una catena comandata da una persona (guida_boss.gd): non guarda la propria
-## ricarica e non la fa ripartire, perché la ricarica ce l'ha la catena
-func esegui_in_catena(azione: Azione) -> bool:
+## Come esegui(), ma senza ricariche: non le guarda e non le fa ripartire.
+## La usa una persona che interpreta il boss (guida_boss.gd), non il Behavior Tree.
+func esegui_senza_ricarica(azione: Azione) -> bool:
 	if is_dead or occupato:
 		return false
 	var attese_prima := _attese.duplicate()
