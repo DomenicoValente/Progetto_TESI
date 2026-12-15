@@ -2,7 +2,7 @@ class_name ComandiBoss
 ## Comandi (controller PS5) dei due boss quando li interpreta una persona.
 ##   "comandi": tasto → azione singola
 ##   "catene":  croce direzionale → azioni di fila
-## Non ci sono ricariche, né per le azioni né per le catene.
+## Ricariche, velocità e schivata si regolano nei parametri di GuidaBoss.
 ## Il movimento è sulla levetta sinistra. La mira è automatica: ogni azione si dirige
 ## da sola verso il bersaglio, come quando decide il Behavior Tree.
 ## Per cambiare un comando basta modificare la tabella BOSS (la leggono sia la guida
@@ -10,10 +10,10 @@ class_name ComandiBoss
 
 const A := Nemico.Azione
 
-## Parametri di nemico.gd che cambiano quando il boss è guidato (valgono per tutti e due).
-## Sono i valori della schivata del giocatore (giocatore.gd): stessa distanza e stessa durata.
+## Schivata del giocatore (valori di giocatore.gd): stessa distanza e stessa durata.
+## Usata dal boss guidato se schivata_come_giocatore è attiva in GuidaBoss.
 ## Se cambiano lì, vanno cambiati anche qui.
-const PARAMETRI_COMUNI := {
+const SCHIVATA_GIOCATORE := {
 	"velocita_schivata": 280.0,
 	"velocita_animazione_schivata": 1.35,
 }

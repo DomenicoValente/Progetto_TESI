@@ -33,9 +33,8 @@ func _interpreta(id: String) -> void:
 		lanciabile.queue_free()
 	var dati: Dictionary = ComandiBoss.BOSS[id]
 	boss = load(dati["scena"]).instantiate()
-	for parametri in [ComandiBoss.PARAMETRI_COMUNI, dati["parametri"]]:
-		for parametro in parametri:
-			boss.set(parametro, parametri[parametro])
+	for parametro in dati["parametri"]:
+		boss.set(parametro, dati["parametri"][parametro])
 	boss.attivo_all_inizio = false   # il Behavior Tree resta spento
 	boss.position = PARTENZA_BOSS
 	add_child(boss)
