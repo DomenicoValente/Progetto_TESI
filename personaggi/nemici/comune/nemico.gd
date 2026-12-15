@@ -30,8 +30,23 @@ class_name Nemico
 
 ## (le nuove azioni vanno aggiunte IN FONDO: gli alberi salvano l'azione come numero)
 enum Azione { ATTENDI, INSEGUI, INDIETREGGIA, AGGIRA, ATTACCA, SCHIVA, LANCIA, VENTAGLIO, ASSALTO, KUNAI_ESPLOSIVO, RAFFICA_KUNAI, SCATTO, VORTICE, CATENA_SCATTI }
-## azioni che durano quanto la loro animazione (le altre restano attive finché non se ne sceglie un'altra)
-const AZIONI_A_DURATA := [Azione.ATTACCA, Azione.SCHIVA, Azione.LANCIA, Azione.VENTAGLIO, Azione.ASSALTO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI, Azione.SCATTO, Azione.VORTICE, Azione.CATENA_SCATTI]
+## Azioni A DURATA (le altre restano attive finché non se ne sceglie un'altra): tabella unica.
+##   "ricarica" = parametro della scena con i secondi minimi tra due usi
+##   "puo"      = variabile del blackboard: true se l'azione può partire adesso
+## Per aggiungere un'azione a durata: una voce in fondo all'enum, una riga qui,
+## la ricarica tra i parametri e la sua partenza in _inizia().
+const AZIONI_A_DURATA := {
+	Azione.ATTACCA: {"ricarica": &"ricarica_attacco", "puo": &"puo_attaccare"},
+	Azione.SCHIVA: {"ricarica": &"ricarica_schivata", "puo": &"puo_schivare"},
+	Azione.LANCIA: {"ricarica": &"ricarica_lancio", "puo": &"puo_lanciare"},
+	Azione.VENTAGLIO: {"ricarica": &"ricarica_ventaglio", "puo": &"puo_ventaglio"},
+	Azione.ASSALTO: {"ricarica": &"ricarica_assalto", "puo": &"puo_assalto"},
+	Azione.KUNAI_ESPLOSIVO: {"ricarica": &"ricarica_kunai_esplosivo", "puo": &"puo_kunai_esplosivo"},
+	Azione.RAFFICA_KUNAI: {"ricarica": &"ricarica_raffica_kunai", "puo": &"puo_raffica_kunai"},
+	Azione.SCATTO: {"ricarica": &"ricarica_scatto", "puo": &"puo_scatto"},
+	Azione.VORTICE: {"ricarica": &"ricarica_vortice", "puo": &"puo_vortice"},
+	Azione.CATENA_SCATTI: {"ricarica": &"ricarica_catena_scatti", "puo": &"puo_catena_scatti"},
+}
 ## ordine delle direzioni nella rotazione del VORTICE (come l'attacco caricato del giocatore)
 const GIRO := ["right", "up", "left", "down"]
 ## attacchi rossi: con attacchi_rossi_inarrestabili li fermano solo parata, bombe e triboli
@@ -149,18 +164,12 @@ var bersaglio: Node2D = null
 var _verso_aggiramento := 1.0
 var _direzione_schivata := Vector2.ZERO
 var _invulnerabile := false
-var _attesa_attacco := 0.0
-var _attesa_schivata := 0.0
+var _attese: Dictionary[Azione, float] = {}   ## secondi di ricarica rimasti, per ogni azione a durata
 var _schivate_in_serie := 0        # quante schivate di fila (per max_schivate_in_serie)
 var _tempo_da_schivata := 999.0    # secondi dall'ultima schivata
 var _etichetta_stordito := "PARATO"   # cosa mostra l'etichetta di debug durante lo stordimento
-var _attesa_lancio := 0.0
 var _tempo_da_colpo := 99.0      ## secondi dall'ultimo colpo subito
 var _proiettile_lanciato := false
-var _attesa_ventaglio := 0.0
-var _attesa_assalto := 0.0
-var _attesa_kunai_esplosivo := 0.0
-var _attesa_raffica_kunai := 0.0
 var _kunai_rimasti := 0          ## raffica di kunai: lanci ancora da fare
 var _fase_assalto := ""          ## "arretra", "preparazione", "carica", "fendente" o "recupero"
 var _tempo_fase := 0.0
@@ -169,9 +178,6 @@ var _arrivo_carica := Vector2.ZERO
 var _contraccolpo := Vector2.ZERO
 var _colpo_andato_a_segno := false
 var _parato := false             ## stordito dopo che il giocatore ha parato l'assalto o il vortice
-var _attesa_scatto := 0.0
-var _attesa_vortice := 0.0
-var _attesa_catena_scatti := 0.0
 var _scatti_catena: Array = []   ## angoli delle capriole ancora da fare nella catena
 var _fase_vortice := ""          ## "preparazione", "rotazione" o "recupero"
 var _giro_vortice := -1          ## giro completo in corso (un colpo per giro)
@@ -198,6 +204,8 @@ const FRAME_ATTIVI_ATTACCO := [1, 2]  ## frame dell'animazione in cui il colpo f
 
 func _ready() -> void:
 	add_to_group("enemies")
+	for azione in AZIONI_A_DURATA:
+		_attese[azione] = 0.0
 	current_health = max_health
 	health_bar.max_value = max_health
 	health_bar.value = current_health
@@ -226,70 +234,45 @@ func attiva() -> void:
 func esegui(azione: Azione) -> bool:
 	if is_dead or occupato:
 		return false
-	match azione:
-		Azione.ATTACCA:
-			return _inizia_attacco()
-		Azione.SCHIVA:
-			return _inizia_schivata()
-		Azione.LANCIA:
-			return _inizia_lancio(Azione.LANCIA)
-		Azione.VENTAGLIO:
-			return _inizia_lancio(Azione.VENTAGLIO)
-		Azione.KUNAI_ESPLOSIVO:
-			return _inizia_lancio(Azione.KUNAI_ESPLOSIVO)
-		Azione.RAFFICA_KUNAI:
-			return _inizia_lancio(Azione.RAFFICA_KUNAI)
-		Azione.ASSALTO:
-			return _inizia_assalto()
-		Azione.SCATTO:
-			return _inizia_scatto()
-		Azione.VORTICE:
-			return _inizia_vortice()
-		Azione.CATENA_SCATTI:
-			return _inizia_catena_scatti()
-		Azione.AGGIRA:
-			if azione_corrente != Azione.AGGIRA:
-				_verso_aggiramento = [-1.0, 1.0].pick_random()  # gira a destra o a sinistra
+	if azione in AZIONI_A_DURATA:
+		return _attese[azione] <= 0.0 and _inizia(azione)
+	if azione == Azione.AGGIRA and azione_corrente != Azione.AGGIRA:
+		_verso_aggiramento = [-1.0, 1.0].pick_random()  # gira a destra o a sinistra
 	azione_corrente = azione
 	return true
 
-func attendi() -> bool: return esegui(Azione.ATTENDI)
-func insegui() -> bool: return esegui(Azione.INSEGUI)
-func indietreggia() -> bool: return esegui(Azione.INDIETREGGIA)
-func aggira() -> bool: return esegui(Azione.AGGIRA)
-func attacca() -> bool: return esegui(Azione.ATTACCA)
-func schiva() -> bool: return esegui(Azione.SCHIVA)
-func lancia() -> bool: return esegui(Azione.LANCIA)
-func ventaglio() -> bool: return esegui(Azione.VENTAGLIO)
-func assalto() -> bool: return esegui(Azione.ASSALTO)
-func kunai_esplosivo() -> bool: return esegui(Azione.KUNAI_ESPLOSIVO)
-func raffica_kunai() -> bool: return esegui(Azione.RAFFICA_KUNAI)
-func scatto() -> bool: return esegui(Azione.SCATTO)
-func vortice() -> bool: return esegui(Azione.VORTICE)
-func catena_scatti() -> bool: return esegui(Azione.CATENA_SCATTI)
 
-## Interrogazioni utili per le condizioni (e, più avanti, per la percezione)
-func puo_attaccare() -> bool: return not occupato and not is_dead and _attesa_attacco <= 0.0
-func puo_schivare() -> bool: return not occupato and not is_dead and _attesa_schivata <= 0.0
-func puo_lanciare() -> bool: return not occupato and not is_dead and _attesa_lancio <= 0.0
-func puo_ventaglio() -> bool: return not occupato and not is_dead and _attesa_ventaglio <= 0.0
-func puo_assalto() -> bool: return not occupato and not is_dead and _attesa_assalto <= 0.0
-func puo_kunai_esplosivo() -> bool: return not occupato and not is_dead and _attesa_kunai_esplosivo <= 0.0
-func puo_raffica_kunai() -> bool: return not occupato and not is_dead and _attesa_raffica_kunai <= 0.0
-func puo_scatto() -> bool: return not occupato and not is_dead and _attesa_scatto <= 0.0
-func puo_vortice() -> bool: return not occupato and not is_dead and _attesa_vortice <= 0.0
-func puo_catena_scatti() -> bool: return not occupato and not is_dead and _attesa_catena_scatti <= 0.0
+## Fa partire un'azione a durata (la ricarica l'ha già controllata esegui)
+func _inizia(azione: Azione) -> bool:
+	match azione:
+		Azione.ATTACCA: return _inizia_attacco()
+		Azione.SCHIVA: return _inizia_schivata()
+		Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI: return _inizia_lancio(azione)
+		Azione.ASSALTO: return _inizia_assalto()
+		Azione.SCATTO: return _inizia_scatto()
+		Azione.VORTICE: return _inizia_vortice()
+		Azione.CATENA_SCATTI: return _inizia_catena_scatti()
+	return false
+
+
+## true se l'azione a durata può partire adesso (nemico libero e ricarica finita)
+func puo(azione: Azione) -> bool:
+	return not occupato and not is_dead and _attese[azione] <= 0.0
+
+
+func _avvia_ricarica(azione: Azione) -> void:
+	_attese[azione] = get(AZIONI_A_DURATA[azione]["ricarica"])
+
+
 func distanza_bersaglio() -> float:
 	return global_position.distance_to(bersaglio.global_position) if is_instance_valid(bersaglio) else INF
 
 
 func _inizia_attacco() -> bool:
-	if _attesa_attacco > 0.0:
-		return false
 	azione_corrente = Azione.ATTACCA
 	occupato = true
 	_colpo_andato_a_segno = false
-	_attesa_attacco = ricarica_attacco
+	_avvia_ricarica(Azione.ATTACCA)
 	if is_instance_valid(bersaglio):
 		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
 	attack_hitbox.position = OFFSET_HITBOX[last_dir]
@@ -299,8 +282,6 @@ func _inizia_attacco() -> bool:
 
 
 func _inizia_schivata() -> bool:
-	if _attesa_schivata > 0.0:
-		return false
 	var dir := Vector2.DOWN
 	if is_instance_valid(bersaglio):
 		var via := (global_position - bersaglio.global_position).normalized()
@@ -310,7 +291,7 @@ func _inizia_schivata() -> bool:
 	azione_corrente = Azione.SCHIVA
 	occupato = true
 	_invulnerabile = true
-	_attesa_schivata = ricarica_schivata
+	_avvia_ricarica(Azione.SCHIVA)
 	if max_schivate_in_serie > 0:
 		# limite alle schivate di fila: dopo la serie, pausa più lunga
 		if _tempo_da_schivata > ricarica_schivata + finestra_serie_schivate:
@@ -318,7 +299,7 @@ func _inizia_schivata() -> bool:
 		_schivate_in_serie += 1
 		_tempo_da_schivata = 0.0
 		if _schivate_in_serie >= max_schivate_in_serie:
-			_attesa_schivata = pausa_dopo_serie
+			_attese[Azione.SCHIVA] = pausa_dopo_serie
 			_schivate_in_serie = 0
 	anim.play("roll_" + last_dir)
 	return true
@@ -327,24 +308,12 @@ func _inizia_schivata() -> bool:
 func _inizia_lancio(azione: Azione) -> bool:
 	# Lancia (1 shuriken), Ventaglio (3 kunai) e Kunai esplosivo usano la stessa animazione;
 	# i proiettili partono al frame 1 (vedi _on_frame_changed)
-	if azione == Azione.LANCIA and _attesa_lancio > 0.0:
-		return false
-	if azione == Azione.VENTAGLIO and _attesa_ventaglio > 0.0:
-		return false
-	if azione == Azione.KUNAI_ESPLOSIVO and _attesa_kunai_esplosivo > 0.0:
-		return false
-	if azione == Azione.RAFFICA_KUNAI and _attesa_raffica_kunai > 0.0:
-		return false
 	azione_corrente = azione
 	occupato = true
 	_proiettile_lanciato = false
-	match azione:
-		Azione.LANCIA: _attesa_lancio = ricarica_lancio
-		Azione.VENTAGLIO: _attesa_ventaglio = ricarica_ventaglio
-		Azione.KUNAI_ESPLOSIVO: _attesa_kunai_esplosivo = ricarica_kunai_esplosivo
-		Azione.RAFFICA_KUNAI:
-			_attesa_raffica_kunai = ricarica_raffica_kunai
-			_kunai_rimasti = kunai_per_raffica
+	_avvia_ricarica(azione)
+	if azione == Azione.RAFFICA_KUNAI:
+		_kunai_rimasti = kunai_per_raffica
 	if is_instance_valid(bersaglio):
 		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
 	# posa d'attacco senza katana: i proiettili partono dalla mano
@@ -392,11 +361,11 @@ func _crea_proiettile(scena: PackedScene, dir: Vector2, vel: float, danno: int) 
 ##  4. "fendente":     arrivato, l'animazione d'attacco riprende e va fino all'ultimo frame
 ##  5. "recupero":     breve pausa da fermo, poi l'azione termina
 func _inizia_assalto() -> bool:
-	if _attesa_assalto > 0.0 or not is_instance_valid(bersaglio):
+	if not is_instance_valid(bersaglio):
 		return false
 	azione_corrente = Azione.ASSALTO
 	occupato = true
-	_attesa_assalto = ricarica_assalto
+	_avvia_ricarica(Azione.ASSALTO)
 	_colpo_andato_a_segno = false
 	_fase_assalto = "arretra"
 	_tempo_fase = 0.0
@@ -542,22 +511,11 @@ func _aggiorna_percezione() -> void:
 		return
 	var bb: Blackboard = bt_player.blackboard
 	bb.set_var(&"dist_giocatore", distanza_bersaglio())
-	bb.set_var(&"puo_attaccare", puo_attaccare())
 	bb.set_var(&"hp_self", float(current_health) / max_health)
 	bb.set_var(&"tempo_da_colpo", _tempo_da_colpo)
 	bb.set_var(&"giocatore_attacca", is_instance_valid(bersaglio) and bersaglio.get("in_attacco") == true)
-	bb.set_var(&"puo_schivare", puo_schivare())
-	bb.set_var(&"puo_lanciare", puo_lanciare())
-	bb.set_var(&"puo_ventaglio", puo_ventaglio())
-	bb.set_var(&"puo_assalto", puo_assalto())
-	bb.set_var(&"puo_kunai_esplosivo", puo_kunai_esplosivo())
-	bb.set_var(&"puo_raffica_kunai", puo_raffica_kunai())
-	if bb.has_var(&"puo_scatto"):
-		bb.set_var(&"puo_scatto", puo_scatto())
-	if bb.has_var(&"puo_vortice"):
-		bb.set_var(&"puo_vortice", puo_vortice())
-	if bb.has_var(&"puo_catena_scatti"):
-		bb.set_var(&"puo_catena_scatti", puo_catena_scatti())
+	for azione in AZIONI_A_DURATA:
+		bb.set_var(AZIONI_A_DURATA[azione]["puo"], puo(azione))
 
 
 # =====================================================================
@@ -565,17 +523,9 @@ func _aggiorna_percezione() -> void:
 # =====================================================================
 
 func _physics_process(delta: float) -> void:
-	_attesa_attacco = maxf(0.0, _attesa_attacco - delta)
-	_attesa_schivata = maxf(0.0, _attesa_schivata - delta)
+	for azione in _attese:
+		_attese[azione] = maxf(0.0, _attese[azione] - delta)
 	_tempo_da_schivata += delta
-	_attesa_lancio = maxf(0.0, _attesa_lancio - delta)
-	_attesa_ventaglio = maxf(0.0, _attesa_ventaglio - delta)
-	_attesa_assalto = maxf(0.0, _attesa_assalto - delta)
-	_attesa_kunai_esplosivo = maxf(0.0, _attesa_kunai_esplosivo - delta)
-	_attesa_raffica_kunai = maxf(0.0, _attesa_raffica_kunai - delta)
-	_attesa_scatto = maxf(0.0, _attesa_scatto - delta)
-	_attesa_vortice = maxf(0.0, _attesa_vortice - delta)
-	_attesa_catena_scatti = maxf(0.0, _attesa_catena_scatti - delta)
 	_tempo_da_colpo = minf(_tempo_da_colpo + delta, 99.0)
 	if not is_instance_valid(bersaglio):
 		bersaglio = get_tree().get_first_node_in_group("player") as Node2D
@@ -848,7 +798,7 @@ func _effetti_attacco_rosso(durata: float) -> void:
 # =====================================================================
 
 func _inizia_scatto() -> bool:
-	if _attesa_scatto > 0.0 or not is_instance_valid(bersaglio):
+	if not is_instance_valid(bersaglio):
 		return false
 	var dir := (bersaglio.global_position - global_position).normalized()
 	_direzione_schivata = dir.rotated(deg_to_rad(randf_range(-15.0, 15.0)))  # quasi dritto verso di lui
@@ -856,7 +806,7 @@ func _inizia_scatto() -> bool:
 	azione_corrente = Azione.SCATTO
 	occupato = true
 	_invulnerabile = true          # come la schivata: durante la capriola non si può colpire
-	_attesa_scatto = ricarica_scatto
+	_avvia_ricarica(Azione.SCATTO)
 	Suoni.riproduci("schivata")
 	anim.play("roll_" + last_dir, velocita_animazione_scatto)
 	return true
@@ -872,11 +822,11 @@ func _inizia_scatto() -> bool:
 # =====================================================================
 
 func _inizia_vortice() -> bool:
-	if _attesa_vortice > 0.0 or not is_instance_valid(bersaglio):
+	if not is_instance_valid(bersaglio):
 		return false
 	azione_corrente = Azione.VORTICE
 	occupato = true
-	_attesa_vortice = ricarica_vortice
+	_avvia_ricarica(Azione.VORTICE)
 	_fase_vortice = "preparazione"
 	_tempo_fase = 0.0
 	last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
@@ -974,7 +924,7 @@ func _pulisci_vortice() -> void:
 # =====================================================================
 
 func _inizia_catena_scatti() -> bool:
-	if _attesa_catena_scatti > 0.0 or not is_instance_valid(bersaglio):
+	if not is_instance_valid(bersaglio):
 		return false
 	var lato: float = [-1.0, 1.0].pick_random()
 	_scatti_catena = []
@@ -983,7 +933,7 @@ func _inizia_catena_scatti() -> bool:
 	azione_corrente = Azione.CATENA_SCATTI
 	occupato = true
 	_invulnerabile = true
-	_attesa_catena_scatti = ricarica_catena_scatti
+	_avvia_ricarica(Azione.CATENA_SCATTI)
 	_prossimo_scatto_catena()
 	return true
 
@@ -1006,5 +956,4 @@ func _fine_scatto_catena() -> void:
 	_invulnerabile = false
 	_termina(Azione.CATENA_SCATTI)
 	if attacco_dopo_catena and distanza_bersaglio() <= distanza_attacco_catena:
-		_attesa_attacco = 0.0
 		_inizia_attacco()   # fendente subito dopo l'ultima capriola
