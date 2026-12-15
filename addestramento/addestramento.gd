@@ -5,6 +5,7 @@ extends LivelloBase
 ##   SceltaBoss         → quale boss
 ##   MenuTattiche       → pausa, stato e scelta
 ##   EsecutoreTattiche  → fa eseguire la scelta al boss
+##   Registratore       → scrive i dati da cui si impara
 ## Ogni partita comincia con la scelta della prima tattica; quando uno dei due muore si
 ## ricomincia con lo stesso boss.
 
@@ -51,16 +52,18 @@ func _inizia(id: String) -> void:
 	barra_boss.visible = true
 	esecutore.prendi(boss, id)
 	$MenuTattiche.esecutore = esecutore
-	boss.morto.connect(_fine_partita.bind(id))
-	giocatore.morto.connect(_fine_partita.bind(id))
+	$Registratore.inizia(esecutore, giocatore)
+	boss.morto.connect(_fine_partita.bind(id, "vince_giocatore"))
+	giocatore.morto.connect(_fine_partita.bind(id, "vince_boss"))
 	for i in 2:
 		await get_tree().physics_frame   # così il boss conosce già la distanza dal giocatore
 	$MenuTattiche.apri()
 
 
-func _fine_partita(id: String) -> void:
+func _fine_partita(id: String, esito: String) -> void:
 	if _finita:
 		return   # sono morti tutti e due insieme
 	_finita = true
+	$Registratore.finisci(esito)
 	await get_tree().create_timer(ATTESA_RIPARTENZA).timeout
 	_ricomincia_con(id)
