@@ -7,8 +7,6 @@ extends CanvasLayer
 ## In più mostra il danno subito: un numero rosso sopra il giocatore.
 ## Trova da sola il giocatore (gruppo "player").
 
-const NUMERO_DANNO := preload("res://ui/hud/numero_danno.gd")
-
 @onready var barra_vita: ProgressBar = $Vita/Barra
 
 var giocatore: Node2D
@@ -39,8 +37,4 @@ func _on_pozioni_cambiate(rimaste: int) -> void:
 
 
 func _on_danno_subito(quantita: int) -> void:
-	var numero := Node2D.new()
-	numero.set_script(NUMERO_DANNO)
-	numero.quantita = quantita
-	numero.position = giocatore.global_position
-	giocatore.get_parent().add_child(numero)
+	ScrittaVolante.mostra(giocatore, "-%d" % quantita, Color(1, 0.25, 0.2))

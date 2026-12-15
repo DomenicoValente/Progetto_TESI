@@ -196,7 +196,7 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = input * velocita
 		if input != Vector2.ZERO:
-			direzione = _dir_da_vettore(input)
+			direzione = Direzioni.da_vettore(input)
 			mira = input.normalized()
 		if in_lancio_leggero:
 			pass                                  # durante il lancio leggero si cammina e basta
@@ -255,7 +255,7 @@ func _prepara_rettangolo(dati: Dictionary, dir: String) -> void:
 
 ## Katana e ascia: spicchio di cerchio (frame 1 = parte alta del fendente, frame 2 = parte bassa)
 func _prepara_arco(dati: Dictionary, dir: String, spicchio: int) -> void:
-	var base := rad_to_deg(_vettore_da_dir(dir).angle())
+	var base := rad_to_deg(Direzioni.in_vettore(dir).angle())
 	var verso: float = VERSO_FENDENTE[dir]
 	var da: float = base + verso * SPICCHI_FENDENTE[spicchio][0]
 	var a: float = base + verso * SPICCHI_FENDENTE[spicchio][1]
@@ -285,9 +285,6 @@ func _prepara_arco(dati: Dictionary, dir: String, spicchio: int) -> void:
 #  Ogni colpo fa il danno dell'arma moltiplicato.
 # =====================================================================
 
-const GIRO := ["right", "up", "left", "down"]   ## ordine delle direzioni nella rotazione
-
-
 func _inizia_attacco_caricato() -> void:
 	Suoni.riproduci("carica")
 	_arma = Inventario.arma_equipaggiata()["id"]
@@ -312,14 +309,14 @@ func _aggiorna_attacco_caricato(delta: float) -> void:
 	if _tempo_caricato >= durata_scatto:
 		_fine_attacco_caricato()
 		return
-	velocity = _vettore_da_dir(_dir_attacco) * velocita_scatto
+	velocity = Direzioni.in_vettore(_dir_attacco) * velocita_scatto
 	var colpo := 0
 	if HITBOX_ARMI[_arma]["forma"] == "arco":
 		var passo := int(_tempo_caricato / intervallo_rotazione)
-		var partenza := GIRO.find(_dir_attacco)
-		var dir: String = GIRO[(partenza + passo) % GIRO.size()]
+		var partenza := Direzioni.GIRO.find(_dir_attacco)
+		var dir: String = Direzioni.GIRO[(partenza + passo) % Direzioni.GIRO.size()]
 		_mostra_frame("attack_%s_%s" % [_arma, dir], 2)
-		colpo = passo / GIRO.size()                 # un colpo per ogni giro completo
+		colpo = passo / Direzioni.GIRO.size()                 # un colpo per ogni giro completo
 		if colpo >= colpi_rotazione:
 			hitbox_shape.set_deferred("disabled", true)   # giri oltre il massimo: niente colpi
 	else:
@@ -459,14 +456,8 @@ func _lancia_ad_arco(scena: PackedScene, danno: int, raggio: float, miccia: floa
 
 
 func _crea_proiettile(scena: PackedScene, dir: Vector2, vel: float, danno: int) -> Node2D:
-	var p := scena.instantiate()
-	p.global_position = global_position + dir * 10.0
-	p.direzione = dir
-	p.velocita = vel
-	p.danno = danno
-	p.gruppo_bersaglio = "enemies"       # i proiettili del giocatore colpiscono i nemici
-	get_parent().add_child(p)
-	return p
+	# i proiettili del giocatore colpiscono i nemici
+	return Lanciabili.scaglia(scena, self, "enemies", dir, 10.0, vel, danno)
 
 
 # =====================================================================
@@ -477,8 +468,8 @@ func _crea_proiettile(scena: PackedScene, dir: Vector2, vel: float, danno: int) 
 func _inizia_schivata(input: Vector2) -> void:
 	if _attesa_schivata > 0.0:
 		return
-	_direzione_schivata = input.normalized() if input != Vector2.ZERO else _vettore_da_dir(direzione)
-	direzione = _dir_da_vettore(_direzione_schivata)
+	_direzione_schivata = input.normalized() if input != Vector2.ZERO else Direzioni.in_vettore(direzione)
+	direzione = Direzioni.da_vettore(_direzione_schivata)
 	_attesa_schivata = ricarica_schivata
 	occupato = true
 	in_schivata = true
@@ -531,12 +522,7 @@ func prova_parata() -> bool:
 	_fine_parata()          # parata riuscita: il giocatore può subito contrattaccare
 	Suoni.riproduci("parata_riuscita")
 	Hitstop.ferma(Hitstop.PARATA)
-	var scritta := Node2D.new()
-	scritta.set_script(preload("res://ui/hud/numero_danno.gd"))
-	scritta.testo = "Parata!"
-	scritta.colore = Color(1, 0.9, 0.4)
-	scritta.position = global_position
-	get_parent().add_child(scritta)
+	ScrittaVolante.mostra(self, "Parata!", Color(1, 0.9, 0.4))
 	return true
 
 
@@ -603,12 +589,7 @@ func riposa() -> bool:
 	heal(vita_max)
 	Suoni.riproduci("vita_ripristinata")
 	_mostra_bagliore_cura()
-	var scritta := Node2D.new()
-	scritta.set_script(preload("res://ui/hud/numero_danno.gd"))
-	scritta.testo = "Riposato!"
-	scritta.colore = Color(0.5, 1, 0.55)
-	scritta.position = global_position
-	get_parent().add_child(scritta)
+	ScrittaVolante.mostra(self, "Riposato!", Color(0.5, 1, 0.55))
 	return true
 
 
@@ -770,21 +751,3 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 			Hitstop.ferma(Hitstop.COLPO_PESANTE)
 		else:
 			Hitstop.ferma(Hitstop.COLPO)
-
-
-# =====================================================================
-#  UTILITÀ
-# =====================================================================
-
-func _dir_da_vettore(v: Vector2) -> String:
-	if abs(v.x) > abs(v.y):
-		return "right" if v.x > 0 else "left"
-	return "down" if v.y > 0 else "up"
-
-
-func _vettore_da_dir(d: String) -> Vector2:
-	match d:
-		"up": return Vector2.UP
-		"left": return Vector2.LEFT
-		"right": return Vector2.RIGHT
-	return Vector2.DOWN

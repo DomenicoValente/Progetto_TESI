@@ -43,8 +43,6 @@ const AZIONI_A_DURATA := {
 	Azione.VORTICE: {"ricarica": &"ricarica_vortice", "puo": &"puo_vortice"},
 	Azione.CATENA_SCATTI: {"ricarica": &"ricarica_catena_scatti", "puo": &"puo_catena_scatti"},
 }
-## ordine delle direzioni nella rotazione del VORTICE (come l'attacco caricato del giocatore)
-const GIRO := ["right", "up", "left", "down"]
 ## attacchi rossi: con attacchi_rossi_inarrestabili li fermano solo parata, bombe e triboli
 const ATTACCHI_ROSSI := [Azione.ASSALTO, Azione.VORTICE]
 ## Schemi della CATENA DI SCATTI: angolo di ogni capriola rispetto alla direzione del giocatore
@@ -282,7 +280,7 @@ func _inizia_schivata() -> bool:
 		var via := (global_position - bersaglio.global_position).normalized()
 		dir = via.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
 	_direzione_schivata = dir
-	last_dir = _dir_da_vettore(dir)
+	last_dir = Direzioni.da_vettore(dir)
 	azione_corrente = Azione.SCHIVA
 	occupato = true
 	_invulnerabile = true
@@ -336,14 +334,8 @@ func _scaglia_proiettili() -> void:
 
 
 func _crea_proiettile(scena: PackedScene, dir: Vector2, vel: float, danno: int) -> Node2D:
-	var p := scena.instantiate()
-	p.global_position = global_position + dir * 7.0
-	p.direzione = dir
-	p.velocita = vel
-	p.danno = danno
-	p.gruppo_bersaglio = "player"   # i proiettili del nemico colpiscono il giocatore
-	get_parent().add_child(p)
-	return p
+	# i proiettili del nemico colpiscono il giocatore
+	return Lanciabili.scaglia(scena, self, "player", dir, 7.0, vel, danno)
 
 
 ## ASSALTO, in cinque fasi:
@@ -365,7 +357,7 @@ func _inizia_assalto() -> bool:
 	_tempo_fase = 0.0
 	_invulnerabile = true
 	_direzione_schivata = (global_position - bersaglio.global_position).normalized()
-	last_dir = _dir_da_vettore(_direzione_schivata)
+	last_dir = Direzioni.da_vettore(_direzione_schivata)
 	anim.play("roll_" + last_dir, velocita_animazione_arretramento)
 	return true
 
@@ -387,7 +379,7 @@ func _inizia_carica() -> void:
 	var verso := bersaglio.global_position - global_position if is_instance_valid(bersaglio) else -_direzione_schivata
 	_direzione_carica = verso.normalized()
 	_arrivo_carica = global_position + verso + _direzione_carica * distanza_oltre
-	last_dir = _dir_da_vettore(_direzione_carica)
+	last_dir = Direzioni.da_vettore(_direzione_carica)
 	if is_instance_valid(bersaglio):
 		add_collision_exception_with(bersaglio)  # durante la carica passa attraverso il giocatore
 	attack_hitbox.position = OFFSET_HITBOX[last_dir]
@@ -564,7 +556,7 @@ func _physics_process(delta: float) -> void:
 
 	# Il nemico guarda sempre il bersaglio, tranne mentre attacca, schiva o è colpito
 	if not occupato and verso != Vector2.ZERO:
-		last_dir = _dir_da_vettore(verso)
+		last_dir = Direzioni.da_vettore(verso)
 	_aggiorna_animazione()
 	_aggiorna_debug()
 
@@ -715,13 +707,7 @@ func _on_attack_hitbox_body_entered(body: Node2D) -> void:
 ## Gira il nemico verso il giocatore (se c'è)
 func _guarda_bersaglio() -> void:
 	if is_instance_valid(bersaglio):
-		last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
-
-
-func _dir_da_vettore(v: Vector2) -> String:
-	if abs(v.x) > abs(v.y):
-		return "right" if v.x > 0 else "left"
-	return "down" if v.y > 0 else "up"
+		last_dir = Direzioni.da_vettore(bersaglio.global_position - global_position)
 
 
 # =====================================================================
@@ -806,7 +792,7 @@ func _inizia_scatto() -> bool:
 		return false
 	var dir := (bersaglio.global_position - global_position).normalized()
 	_direzione_schivata = dir.rotated(deg_to_rad(randf_range(-15.0, 15.0)))  # quasi dritto verso di lui
-	last_dir = _dir_da_vettore(_direzione_schivata)
+	last_dir = Direzioni.da_vettore(_direzione_schivata)
 	azione_corrente = Azione.SCATTO
 	occupato = true
 	_invulnerabile = true          # come la schivata: durante la capriola non si può colpire
@@ -833,7 +819,7 @@ func _inizia_vortice() -> bool:
 	_avvia_ricarica(Azione.VORTICE)
 	_fase_vortice = "preparazione"
 	_tempo_fase = 0.0
-	last_dir = _dir_da_vettore(bersaglio.global_position - global_position)
+	last_dir = Direzioni.da_vettore(bersaglio.global_position - global_position)
 	anim.play("idle_" + last_dir)
 	Suoni.riproduci("allarme_assalto")
 	return true
@@ -852,7 +838,7 @@ func _aggiorna_vortice(delta: float) -> Vector2:
 				var angolo := clampf(_direzione_carica.angle_to(voluto), -deg_to_rad(sterzata_vortice) * delta, deg_to_rad(sterzata_vortice) * delta)
 				_direzione_carica = _direzione_carica.rotated(angolo)
 			var quarto := int(_tempo_fase / intervallo_rotazione)
-			var dir: String = GIRO[quarto % 4]
+			var dir: String = Direzioni.GIRO[quarto % 4]
 			if anim.animation != "attack_" + dir:
 				anim.play("attack_" + dir)
 				anim.set_frame_and_progress(2, 0.0)
@@ -936,7 +922,7 @@ func _prossimo_scatto_catena() -> void:
 	var angolo: float = _scatti_catena.pop_front()
 	var verso_giocatore := (bersaglio.global_position - global_position).normalized() if is_instance_valid(bersaglio) else Vector2.DOWN
 	_direzione_schivata = verso_giocatore.rotated(deg_to_rad(angolo))
-	last_dir = _dir_da_vettore(_direzione_schivata)
+	last_dir = Direzioni.da_vettore(_direzione_schivata)
 	Suoni.riproduci("schivata")
 	anim.play("roll_" + last_dir, velocita_animazione_scatto)
 	anim.set_frame_and_progress(0, 0.0)   # riparte da capo anche se la direzione è la stessa
