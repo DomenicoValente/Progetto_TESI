@@ -25,7 +25,7 @@ class_name Nemico
 ## Reazioni (non sono decisioni): "colpito" interrompe tutto; "morto" ferma il nemico.
 
 ## (le nuove azioni vanno aggiunte IN FONDO: gli alberi salvano l'azione come numero)
-enum Azione { ATTENDI, INSEGUI, INDIETREGGIA, AGGIRA, ATTACCA, SCHIVA, LANCIA, VENTAGLIO, ASSALTO, KUNAI_ESPLOSIVO, RAFFICA_KUNAI, SCATTO, VORTICE, CATENA_SCATTI }
+enum Azione { ATTENDI, INSEGUI, INDIETREGGIA, AGGIRA, ATTACCA, SCHIVA, LANCIA, VENTAGLIO, ASSALTO, KUNAI_ESPLOSIVO, RAFFICA_KUNAI, SCATTO, VORTICE, CATENA_SCATTI, SCHIVA_INDIETRO }
 ## Azioni A DURATA (le altre restano attive finché non se ne sceglie un'altra): tabella unica.
 ##   "ricarica" = parametro della scena con i secondi minimi tra due usi
 ##   "puo"      = variabile del blackboard: true se l'azione può partire adesso
@@ -42,6 +42,7 @@ const AZIONI_A_DURATA := {
 	Azione.SCATTO: {"ricarica": &"ricarica_scatto", "puo": &"puo_scatto"},
 	Azione.VORTICE: {"ricarica": &"ricarica_vortice", "puo": &"puo_vortice"},
 	Azione.CATENA_SCATTI: {"ricarica": &"ricarica_catena_scatti", "puo": &"puo_catena_scatti"},
+	Azione.SCHIVA_INDIETRO: {"ricarica": &"ricarica_schivata", "puo": &"puo_schivare_indietro"},
 }
 ## attacchi rossi: con attacchi_rossi_inarrestabili li fermano solo parata, bombe e triboli
 const ATTACCHI_ROSSI := [Azione.ASSALTO, Azione.VORTICE]
@@ -57,6 +58,7 @@ const SCENA_KUNAI := preload("res://oggetti/proiettili/kunai.tscn")
 const SCENA_KUNAI_ESPLOSIVO := preload("res://oggetti/proiettili/kunai_esplosivo.tscn")
 
 signal azione_terminata(azione: Azione)  ## emesso alla fine di ogni azione a durata
+signal azione_interrotta(azione: Azione) ## emesso se un'azione a durata viene interrotta (colpo, parata, stordimento)
 signal morto
 
 @export_group("Statistiche")
@@ -125,6 +127,7 @@ signal morto
 @export var velocita_animazione_scatto := 1.0
 @export var distanza_arresto_scatto := 14.0     ## lo scatto smette di avanzare quando è così vicino
 @export var ricarica_catena_scatti := 3.0       ## secondi minimi tra due catene di scatti
+@export var scatti_per_catena := 0              ## 0 = schema a caso (2 o 3 scatti); 2 o 3 = sempre quel numero di scatti
 @export var attacco_dopo_catena := true         ## a fine catena, se è vicino, attacca subito
 @export var distanza_attacco_catena := 24.0
 
@@ -154,6 +157,8 @@ var stordito := false
 var is_dead := false
 var last_dir := "down"
 var bersaglio: Node2D = null
+var guidato := false                 ## true: lo comanda una persona (vedi guida_boss.gd), non il Behavior Tree
+var direzione_guida := Vector2.ZERO  ## se guidato: dove spinge la levetta (lunghezza da 0 a 1)
 
 var _verso_aggiramento := 1.0
 var _direzione_schivata := Vector2.ZERO
@@ -240,7 +245,7 @@ func esegui(azione: Azione) -> bool:
 func _inizia(azione: Azione) -> bool:
 	match azione:
 		Azione.ATTACCA: return _inizia_attacco()
-		Azione.SCHIVA: return _inizia_schivata()
+		Azione.SCHIVA, Azione.SCHIVA_INDIETRO: return _inizia_schivata(azione)
 		Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI: return _inizia_lancio(azione)
 		Azione.ASSALTO: return _inizia_assalto()
 		Azione.SCATTO: return _inizia_scatto()
@@ -274,14 +279,17 @@ func _inizia_attacco() -> bool:
 	return true
 
 
-func _inizia_schivata() -> bool:
+## SCHIVA: capriola indietro e di lato (a caso a destra o a sinistra).
+## SCHIVA_INDIETRO: lontano dal giocatore in linea retta. Hanno la ricarica in comune.
+func _inizia_schivata(azione: Azione) -> bool:
 	var dir := Vector2.DOWN
 	if is_instance_valid(bersaglio):
-		var via := (global_position - bersaglio.global_position).normalized()
-		dir = via.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
+		dir = (global_position - bersaglio.global_position).normalized()
+		if azione == Azione.SCHIVA:
+			dir = dir.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
 	_direzione_schivata = dir
 	last_dir = Direzioni.da_vettore(dir)
-	azione_corrente = Azione.SCHIVA
+	azione_corrente = azione
 	occupato = true
 	_invulnerabile = true
 	_avvia_ricarica(Azione.SCHIVA)
@@ -294,6 +302,7 @@ func _inizia_schivata() -> bool:
 		if _schivate_in_serie >= max_schivate_in_serie:
 			_attese[Azione.SCHIVA] = pausa_dopo_serie
 			_schivate_in_serie = 0
+	_attese[Azione.SCHIVA_INDIETRO] = _attese[Azione.SCHIVA]
 	anim.play("roll_" + last_dir)
 	return true
 
@@ -440,6 +449,7 @@ func take_damage(amount: int, _da_posizione: Vector2 = Vector2.INF) -> void:
 	hitbox_shape.set_deferred("disabled", true)
 	_interrompi_attacco_rosso()
 	if azione_corrente in AZIONI_A_DURATA:
+		azione_interrotta.emit(azione_corrente)
 		azione_terminata.emit(azione_corrente)
 	if sempre_addosso:
 		# niente barcollamento: lampeggia e riprende subito a venirti addosso
@@ -525,6 +535,8 @@ func _physics_process(delta: float) -> void:
 	if stordito:
 		velocity = _contraccolpo
 		_contraccolpo = _contraccolpo.move_toward(Vector2.ZERO, 200.0 * delta)
+	elif guidato and not occupato:
+		velocity = direzione_guida * _velocita_passo()
 	else:
 		match azione_corrente:
 			Azione.ATTENDI, Azione.ATTACCA, Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI:
@@ -535,7 +547,7 @@ func _physics_process(delta: float) -> void:
 				velocity = -verso.normalized() * velocita_indietreggio
 			Azione.AGGIRA:
 				velocity = verso.normalized().orthogonal() * _verso_aggiramento * velocita_aggiramento
-			Azione.SCHIVA:
+			Azione.SCHIVA, Azione.SCHIVA_INDIETRO:
 				velocity = _direzione_schivata * velocita_schivata
 			Azione.ASSALTO:
 				velocity = _aggiorna_assalto(delta)
@@ -559,6 +571,15 @@ func _physics_process(delta: float) -> void:
 		last_dir = Direzioni.da_vettore(verso)
 	_aggiorna_animazione()
 	_aggiorna_debug()
+
+
+## Velocità delle azioni continue (le stesse che usa il Behavior Tree)
+func _velocita_passo() -> float:
+	match azione_corrente:
+		Azione.INSEGUI: return velocita_inseguimento
+		Azione.INDIETREGGIA: return velocita_indietreggio
+		Azione.AGGIRA: return velocita_aggiramento
+	return 0.0
 
 
 ## Movimento dell'assalto a seconda della fase; gestisce anche i passaggi di fase a tempo
@@ -645,6 +666,7 @@ func _termina(azione: Azione) -> void:
 func _stordisci_per_parata() -> void:
 	_colpo_andato_a_segno = true
 	_interrompi_attacco_rosso()
+	azione_interrotta.emit(azione_corrente)
 	azione_terminata.emit(azione_corrente)
 	azione_corrente = Azione.ATTENDI
 	stordito = true
@@ -667,6 +689,7 @@ func stordisci(durata: float, da_posizione: Vector2 = Vector2.INF) -> void:
 	_interrompi_attacco_rosso()
 	_scatti_catena.clear()
 	if azione_corrente in AZIONI_A_DURATA:
+		azione_interrotta.emit(azione_corrente)
 		azione_terminata.emit(azione_corrente)
 	azione_corrente = Azione.ATTENDI
 	stordito = true
@@ -907,7 +930,8 @@ func _inizia_catena_scatti() -> bool:
 		return false
 	var lato: float = [-1.0, 1.0].pick_random()
 	_scatti_catena = []
-	for angolo in SCHEMI_CATENA.pick_random():
+	var schemi := SCHEMI_CATENA.filter(func(s): return scatti_per_catena == 0 or s.size() == scatti_per_catena)
+	for angolo in schemi.pick_random():
 		_scatti_catena.append(angolo * lato)
 	azione_corrente = Azione.CATENA_SCATTI
 	occupato = true
