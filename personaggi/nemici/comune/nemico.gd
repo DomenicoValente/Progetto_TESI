@@ -241,6 +241,21 @@ func esegui(azione: Azione) -> bool:
 	return true
 
 
+## Azione dentro una catena comandata da una persona (guida_boss.gd): non guarda la propria
+## ricarica e non la fa ripartire, perché la ricarica ce l'ha la catena
+func esegui_in_catena(azione: Azione) -> bool:
+	if is_dead or occupato:
+		return false
+	var attese_prima := _attese.duplicate()
+	var serie_prima := _schivate_in_serie
+	var tempo_prima := _tempo_da_schivata
+	var partita := _inizia(azione)
+	_attese = attese_prima
+	_schivate_in_serie = serie_prima
+	_tempo_da_schivata = tempo_prima
+	return partita
+
+
 ## Fa partire un'azione a durata (la ricarica l'ha già controllata esegui)
 func _inizia(azione: Azione) -> bool:
 	match azione:
