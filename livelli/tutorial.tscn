@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Backgrounds/Tilesets/Interior/TilesetWallSimple.png" id="10_muri"]
 [ext_resource type="PackedScene" path="res://ui/tutorial/finestra_tutorial.tscn" id="11_finestra"]
 [ext_resource type="PackedScene" path="res://oggetti/letto/letto.tscn" id="12_letto"]
-[ext_resource type="PackedScene" path="res://personaggi/nemici/boss/boss_ninja.tscn" id="13_boss"]
+[ext_resource type="PackedScene" path="res://personaggi/nemici/boss_ninja/boss_ninja.tscn" id="13_boss"]
 [ext_resource type="PackedScene" path="res://oggetti/bandiera/bandiera.tscn" id="14_bandiera"]
 [ext_resource type="PackedScene" path="res://personaggi/nemici/manichino/manichino.tscn" id="15_manichino"]
 

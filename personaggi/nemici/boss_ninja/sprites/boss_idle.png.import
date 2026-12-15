@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://p2cluvqchpwd"
-path="res://.godot/imported/boss_hit.png-9f1fc530f0bea74bcf12211c78eb61f5.ctex"
+uid="uid://8g5docv3qq6h"
+path="res://.godot/imported/boss_idle.png-dd1050c9a3115ee68314cd8d6ac679f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personaggi/nemici/boss/sprites/boss_hit.png"
-dest_files=["res://.godot/imported/boss_hit.png-9f1fc530f0bea74bcf12211c78eb61f5.ctex"]
+source_file="res://personaggi/nemici/boss_ninja/sprites/boss_idle.png"
+dest_files=["res://.godot/imported/boss_idle.png-dd1050c9a3115ee68314cd8d6ac679f6.ctex"]
 
 [params]
 

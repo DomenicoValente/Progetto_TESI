@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dcyl4koxap3sb"
-path="res://.godot/imported/boss_dead.png-4037fb9263a67e3c874d3b9152f99865.ctex"
+uid="uid://b2eiisxskiiwr"
+path="res://.godot/imported/boss_attacco_katana.png-104fc6be3d1065bf46f1fa370012054c.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personaggi/nemici/boss/sprites/boss_dead.png"
-dest_files=["res://.godot/imported/boss_dead.png-4037fb9263a67e3c874d3b9152f99865.ctex"]
+source_file="res://personaggi/nemici/boss_ninja/sprites/boss_attacco_katana.png"
+dest_files=["res://.godot/imported/boss_attacco_katana.png-104fc6be3d1065bf46f1fa370012054c.ctex"]
 
 [params]
 

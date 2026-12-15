@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://j2d4n0bakgcm"
-path="res://.godot/imported/boss_walk.png-0fd9ff686cca099445a47c7bbf3d81d0.ctex"
+uid="uid://p2cluvqchpwd"
+path="res://.godot/imported/boss_hit.png-9790fe6dc85c2e91983bd79880bd691f.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://personaggi/nemici/boss/sprites/boss_walk.png"
-dest_files=["res://.godot/imported/boss_walk.png-0fd9ff686cca099445a47c7bbf3d81d0.ctex"]
+source_file="res://personaggi/nemici/boss_ninja/sprites/boss_hit.png"
+dest_files=["res://.godot/imported/boss_hit.png-9790fe6dc85c2e91983bd79880bd691f.ctex"]
 
 [params]
 

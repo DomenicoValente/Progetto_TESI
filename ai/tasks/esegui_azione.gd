@@ -1,6 +1,6 @@
 @tool
 extends BTAction
-## Fa eseguire al nemico una delle sue azioni (vedi personaggi/nemici/ninja_prova/nemico.gd).
+## Fa eseguire al nemico una delle sue azioni (vedi personaggi/nemici/comune/nemico.gd).
 ## - Azioni continue (Attendi, Insegui, Indietreggia, Aggira): le avvia e
 ##   restituisce subito SUCCESS; il nemico continua a farle finché l'albero
 ##   non sceglie altro.
