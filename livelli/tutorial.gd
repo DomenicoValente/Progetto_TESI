@@ -1,4 +1,4 @@
-extends Node2D
+extends LivelloBase
 ## Tutorial: un ingresso, la stanza del manichino, quattro stanze in fila collegate
 ## da corridoi, poi una stanza di riposo e l'arena del boss.
 ##   Ingresso             → il giocatore parte da qui
@@ -24,6 +24,7 @@ extends Node2D
 
 const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
 const LIMITI_TELECAMERA := Rect2i(-320, 16, 1632, 880)   ## tutta la mappa, in pixel
+const ATTESA_RIPARTENZA := 1.5   ## secondi prima di ricominciare quando il giocatore muore
 const ATTESA_DOPO_BANDIERA := 1.5   ## secondi dopo il jingle prima di tornare al menu
 
 ## Stanze di combattimento in ordine: area, nemici, cancello d'uscita e finestra del tutorial
@@ -35,29 +36,18 @@ const STANZE := [
 	{"area": "Stanze/ParaSpeciale", "nemici": ["Nemici/NinjaRosso"], "cancello": "Cancelli/Cancello4", "finestra": "para_speciale"},
 ]
 
-## Musica: nel tutorial solo la traccia di combattimento (letta dall'autoload Musica)
-var musica_fissa := "combattimento"
-
 var _stanze_viste: Array[bool] = []
 var _stanze_finite: Array[bool] = []
 var _riposo_visto := false
 var _arena_vista := false
 
-@onready var giocatore: Giocatore = $Giocatore
 @onready var finestra = $FinestraTutorial
-@onready var boss: Nemico = $Nemici/BossNinja
 @onready var cancello_arena: StaticBody2D = $Cancelli/CancelloArena
 @onready var cancello_finale: StaticBody2D = $Cancelli/CancelloFinale
-@onready var barra_boss: CanvasLayer = $BarraBoss
-@onready var vita_boss: ProgressBar = $BarraBoss/Vita
 
 
 func _ready() -> void:
-	var cam: Camera2D = giocatore.get_node("Camera2D")
-	cam.limit_left = LIMITI_TELECAMERA.position.x
-	cam.limit_top = LIMITI_TELECAMERA.position.y
-	cam.limit_right = LIMITI_TELECAMERA.end.x
-	cam.limit_bottom = LIMITI_TELECAMERA.end.y
+	prepara_livello($Nemici/BossNinja, LIMITI_TELECAMERA)
 
 	for i in STANZE.size():
 		_stanze_viste.append(false)
@@ -70,18 +60,12 @@ func _ready() -> void:
 	$Stanze/ArenaBoss.body_entered.connect(_on_entra_nell_arena)
 	boss.morto.connect(_on_boss_sconfitto)
 	$Bandiera.alzata.connect(_on_bandiera_alzata)
-	giocatore.morto.connect(_on_giocatore_morto)
+	giocatore.morto.connect(ricomincia.bind(ATTESA_RIPARTENZA))
 
 	# il cancello dell'arena è aperto finché il giocatore non entra
 	cancello_arena.get_node("CollisionShape2D").disabled = true
 	cancello_arena.visible = false
-	vita_boss.max_value = boss.max_health
 	barra_boss.visible = false
-
-
-func _process(_delta: float) -> void:
-	if barra_boss.visible:
-		vita_boss.value = boss.current_health
 
 
 ## Prima volta nella stanza: finestra del tutorial (in pausa), poi si attiva il nemico
@@ -163,8 +147,3 @@ func _on_bandiera_alzata() -> void:
 	dissolvenza.tween_property(nero, "color:a", 1.0, 0.8)
 	await dissolvenza.finished
 	get_tree().change_scene_to_file(MENU_PRINCIPALE)
-
-
-func _on_giocatore_morto() -> void:
-	await get_tree().create_timer(1.5).timeout
-	get_tree().reload_current_scene()
