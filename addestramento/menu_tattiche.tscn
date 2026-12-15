@@ -1,0 +1,85 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://addestramento/menu_tattiche.gd" id="1_script"]
+
+[node name="MenuTattiche" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Finestra" type="CanvasLayer" parent="."]
+layer = 9
+
+[node name="Oscura" type="ColorRect" parent="Finestra"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Pannello" type="Panel" parent="Finestra"]
+offset_left = 40.0
+offset_top = 14.0
+offset_right = 600.0
+offset_bottom = 346.0
+
+[node name="Titolo" type="Label" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_top = 5.0
+offset_right = 560.0
+offset_bottom = 33.0
+theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 18
+text = "Boss"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Stato" type="Label" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 42.0
+offset_right = 206.0
+offset_bottom = 322.0
+theme_override_constants/line_spacing = 4
+theme_override_font_sizes/font_size = 9
+text = "Stato"
+
+[node name="Linea" type="ColorRect" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 212.0
+offset_top = 42.0
+offset_right = 214.0
+offset_bottom = 320.0
+color = Color(0, 0, 0, 0.6)
+
+[node name="Elenco" type="GridContainer" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 228.0
+offset_top = 40.0
+offset_right = 550.0
+offset_bottom = 324.0
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 5
+columns = 2
+
+[node name="Conto" type="Label" parent="Finestra"]
+offset_left = 220.0
+offset_top = 60.0
+offset_right = 420.0
+offset_bottom = 120.0
+theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 6
+theme_override_font_sizes/font_size = 45
+text = "3"
+horizontal_alignment = 1
+vertical_alignment = 1
