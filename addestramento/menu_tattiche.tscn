@@ -53,6 +53,16 @@ theme_override_constants/line_spacing = 4
 theme_override_font_sizes/font_size = 9
 text = "Stato"
 
+[node name="Aiuto" type="Label" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 308.0
+offset_right = 206.0
+offset_bottom = 322.0
+theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
+theme_override_font_sizes/font_size = 9
+text = "Aiuto"
+
 [node name="Linea" type="ColorRect" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 212.0

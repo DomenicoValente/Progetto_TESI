@@ -1,8 +1,8 @@
 extends LivelloBase
 ## Addestramento di un boss (metodo di Sagredo-Olivenza et al. 2019, con due persone):
 ## una combatte, l'altra ogni tanto mette in pausa e sceglie la tattica o la catena del boss.
-##   ControllerSeparati → chi usa quale controller
-##   SceltaBoss         → quale boss
+##   ChiComanda         → chi usa controller e tastiera
+##   SceltaBoss         → quale boss e chi usa quale dispositivo
 ##   MenuTattiche       → pausa, stato e scelta
 ##   EsecutoreTattiche  → fa eseguire la scelta al boss
 ##   Registratore       → scrive i dati da cui si impara
@@ -17,15 +17,15 @@ static var _prossimo_boss := ""      ## boss della partita che ricomincia ("" = 
 
 var _finita := false
 
-@onready var controller: ControllerSeparati = $ControllerSeparati
+@onready var comandi: ChiComanda = $ChiComanda
 @onready var esecutore: EsecutoreTattiche = $EsecutoreTattiche
 
 
 func _ready() -> void:
 	barra_boss.visible = false
-	$SceltaBoss.controller = controller
+	$SceltaBoss.comandi = comandi
 	$SceltaBoss.boss_scelto.connect(_ricomincia_con)
-	$MenuTattiche.controller = controller
+	$MenuTattiche.comandi = comandi
 	$MenuTattiche.giocatore = giocatore
 	if _prossimo_boss == "":
 		$SceltaBoss.apri()

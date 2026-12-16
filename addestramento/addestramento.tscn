@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://personaggi/giocatore/giocatore.tscn" id="3_giocatore"]
 [ext_resource type="PackedScene" path="res://ui/menu_in_game/menu_in_game.tscn" id="4_menu"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
-[ext_resource type="Script" path="res://addestramento/controller_separati.gd" id="6_controller"]
+[ext_resource type="Script" path="res://addestramento/chi_comanda.gd" id="6_comandi"]
 [ext_resource type="Script" path="res://addestramento/esecutore_tattiche.gd" id="7_esecutore"]
 [ext_resource type="PackedScene" path="res://addestramento/menu_tattiche.tscn" id="8_tattiche"]
 [ext_resource type="PackedScene" path="res://addestramento/scelta_boss.tscn" id="9_scelta"]
@@ -89,8 +89,8 @@ theme_override_styles/fill = SubResource("Stile_boss_vita")
 value = 100.0
 show_percentage = false
 
-[node name="ControllerSeparati" type="Node" parent="."]
-script = ExtResource("6_controller")
+[node name="ChiComanda" type="Node" parent="."]
+script = ExtResource("6_comandi")
 
 [node name="EsecutoreTattiche" type="Node" parent="."]
 script = ExtResource("7_esecutore")
