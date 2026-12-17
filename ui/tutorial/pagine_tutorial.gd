@@ -10,7 +10,8 @@ class_name PagineTutorial
 ##                {lancio_pesante} {cura} {interagisci} {indietro} {menu}
 ##                (tastiera, PlayStation o Xbox a seconda del dispositivo: vedi ui/comandi/icone_tasti.gd)
 ##   "immagine" → screenshot a destra (240 x 176 px), oppure "" per nessuna immagine
-## Le finestre si aprono la prima volta che il giocatore entra nella stanza
+## Le finestre si aprono la prima volta che il giocatore entra nella stanza;
+## "cura" la prima volta che la vita scende sotto la metà
 ## (il gioco va in pausa; si chiudono con Invio / Croce).
 
 const IMMAGINI := "res://ui/tutorial/immagini/"
@@ -51,6 +52,14 @@ const FINESTRE := {
 			"titolo": "Contrattacca",
 			"testo": "Effettua una PARATA SPECIALE {parata} col gisuto tempismo per contrastare questi tipi di attacchi.",
 			"immagine": IMMAGINI + "punizione.png",
+		},
+	],
+	# prima volta sotto metà vita, in qualsiasi stanza
+	"cura": [
+		{
+			"titolo": "Cura",
+			"testo": "Hai perso più di metà della vita: usa una POZIONE {cura} per curarti.\n\nOgni pozione recupera metà della vita totale. Puoi usarla in qualsiasi momento, anche mentre attacchi o schivi.\n\nLe pozioni sono limitate: non sprecarle.",
+			"immagine": "",
 		},
 	],
 	# stanza di riposo (prima del boss)

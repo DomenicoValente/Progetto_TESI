@@ -20,11 +20,13 @@ extends LivelloBase
 ## Musica: nel tutorial suona sempre la traccia di combattimento (musica_fissa).
 ## Ogni stanza ha un cancello che si apre quando i suoi nemici sono sconfitti.
 ## La vita non si ricarica da sola: ci si cura con le pozioni o col letto.
+## La prima volta che la vita scende sotto la metà si apre la finestra sulla cura.
 ## Se il giocatore muore, il tutorial ricomincia.
 
 const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
 const LIMITI_TELECAMERA := Rect2i(-320, 16, 1632, 880)   ## tutta la mappa, in pixel
 const ATTESA_RIPARTENZA := 1.5   ## secondi prima di ricominciare quando il giocatore muore
+const SOGLIA_CURA := 0.5         ## sotto questa frazione di vita si apre la finestra sulla cura
 const ATTESA_DOPO_BANDIERA := 1.5   ## secondi dopo il jingle prima di tornare al menu
 
 ## Stanze di combattimento in ordine: area, nemici, cancello d'uscita e finestra del tutorial
@@ -40,6 +42,7 @@ var _stanze_viste: Array[bool] = []
 var _stanze_finite: Array[bool] = []
 var _riposo_visto := false
 var _arena_vista := false
+var _cura_vista := false
 
 @onready var finestra = $FinestraTutorial
 @onready var cancello_arena: StaticBody2D = $Cancelli/CancelloArena
@@ -60,6 +63,7 @@ func _ready() -> void:
 	$Stanze/ArenaBoss.body_entered.connect(_on_entra_nell_arena)
 	boss.morto.connect(_on_boss_sconfitto)
 	$Bandiera.alzata.connect(_on_bandiera_alzata)
+	giocatore.vita_cambiata.connect(_on_vita_cambiata)
 	giocatore.morto.connect(ricomincia.bind(ATTESA_RIPARTENZA))
 
 	# il cancello dell'arena è aperto finché il giocatore non entra
@@ -95,6 +99,14 @@ func _apri_cancello(cancello: StaticBody2D) -> void:
 	var dissolvenza := create_tween()
 	dissolvenza.tween_property(cancello, "modulate:a", 0.0, 0.5)
 	dissolvenza.tween_callback(cancello.queue_free)
+
+
+## Prima volta sotto metà vita: spiega come curarsi
+func _on_vita_cambiata(vita: int, vita_max: int) -> void:
+	if _cura_vista or vita <= 0 or vita >= vita_max * SOGLIA_CURA or finestra.aperta():
+		return
+	_cura_vista = true
+	finestra.mostra(PagineTutorial.FINESTRE["cura"])
 
 
 ## Stanza di riposo: la prima volta spiega a cosa serve il letto
