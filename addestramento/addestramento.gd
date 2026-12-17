@@ -7,8 +7,8 @@ extends LivelloBase
 ##   EsecutoreTattiche  → fa eseguire la scelta al boss
 ##   StileGiocatore     → conta cosa ha fatto il giocatore negli ultimi 10 secondi
 ##   Registratore       → scrive i dati da cui si impara
-## Ogni partita comincia con la scelta della prima tattica; quando uno dei due muore si
-## ricomincia con lo stesso boss.
+## Ogni partita comincia con la tattica predefinita (TatticheBoss.PREDEFINITA); quando uno
+## dei due muore si ricomincia con lo stesso boss.
 
 const LIMITI_TELECAMERA := Rect2i(0, 0, 640, 640)   ## la stanza, in pixel
 const PARTENZA_BOSS := Vector2(320, 440)
@@ -60,7 +60,8 @@ func _inizia(id: String) -> void:
 	giocatore.morto.connect(_fine_partita.bind(id, "vince_boss"))
 	for i in 2:
 		await get_tree().physics_frame   # così il boss conosce già la distanza dal giocatore
-	$MenuTattiche.apri()
+	esecutore.scegli(TatticheBoss.PREDEFINITA, true)
+	$MenuTattiche.parti()
 
 
 func _fine_partita(id: String, esito: String) -> void:

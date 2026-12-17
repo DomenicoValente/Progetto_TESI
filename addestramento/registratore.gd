@@ -4,12 +4,14 @@ extends Node
 ## tempo di gioco (nel paper 100 ms). In pausa non registra.
 ##   <cartella>/partite/<partita>.csv → una riga per campione, più una riga con nuova_scelta = 1
 ##                                      nel momento di ogni scelta (stato visto da chi sceglie)
+## Le righe con scelta_automatica = 1 hanno la tattica predefinita di inizio partita: non sono
+## scelte di una persona, quindi vanno escluse dall'addestramento.
 ##   <cartella>/elenco_partite.csv    → una riga per partita, con l'esito
-## La cartella è fuori dal gioco: Documenti/ninja-game-dati/versione_2. Il numero cambia quando
+## La cartella è fuori dal gioco: Documenti/ninja-game-dati/versione_3. Il numero cambia quando
 ## cambiano le colonne o le tattiche, così partite diverse non si mescolano.
 
 const INTERVALLO := 0.1
-const CARTELLA := "ninja-game-dati/versione_2"
+const CARTELLA := "ninja-game-dati/versione_3"
 
 @export var attivo := true           ## false: si gioca senza registrare
 var cartella := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA)
@@ -22,7 +24,8 @@ var _partita := ""
 var _azioni: Array = []              ## azioni di cui si scrive la ricarica
 var _tempo := 0.0
 var _al_prossimo := 0.0
-var _numero_scelte := 0
+var _numero_scelte := 0              ## quelle di una persona
+var _automatica := false             ## la tattica in corso è quella predefinita
 # memoria: le ultime tattiche e le ultime azioni fatte
 var _in_corso := "nessuna"
 var _scelte: Array[String] = ["nessuna", "nessuna"]    ## [precedente, penultima] rispetto a quella in corso
@@ -81,11 +84,13 @@ func _physics_process(delta: float) -> void:
 		_scrivi(_esecutore.tattica, false)
 
 
-func _on_scelta_fatta(id: String) -> void:
+func _on_scelta_fatta(id: String, automatica: bool) -> void:
 	if _file == null and not _apri():
 		return
-	_numero_scelte += 1
-	_scrivi(id, true)
+	_automatica = automatica
+	if not automatica:
+		_numero_scelte += 1
+	_scrivi(id, not automatica)
 
 
 func _on_azione_finita(azione: Nemico.Azione) -> void:
@@ -93,7 +98,7 @@ func _on_azione_finita(azione: Nemico.Azione) -> void:
 	_da_azione = 0.0
 
 
-## Il file nasce con la prima scelta, così le partite mai cominciate non lasciano niente
+## Il file nasce con la tattica predefinita, quando la partita comincia
 func _apri() -> bool:
 	if _tempo > 0.0:
 		return false   # partita già finita
@@ -102,7 +107,7 @@ func _apri() -> bool:
 	if _file == null:
 		push_error("Addestramento: non riesco a scrivere in " + cartella)
 		return false
-	var colonne := ["partita", "boss", "tempo", "scelta", "nuova_scelta", "dist_giocatore", "dist_muro",
+	var colonne := ["partita", "boss", "tempo", "scelta", "nuova_scelta", "scelta_automatica", "dist_giocatore", "dist_muro",
 		"vita_boss", "vita_giocatore", "giocatore_attacca", "giocatore_schiva", "giocatore_para",
 		"giocatore_lancia", "tempo_da_colpo", "boss_occupato", "giocatore_fermo_da"]
 	# ultimi 10 secondi (vedi stile_giocatore.gd)
@@ -122,7 +127,7 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 		_scelte = [_in_corso, _scelte[0]]
 		_in_corso = scelta
 	var boss := _esecutore.boss
-	var riga := [_partita, _esecutore.id_boss, _num(_tempo), scelta, _bit(nuova),
+	var riga := [_partita, _esecutore.id_boss, _num(_tempo), scelta, _bit(nuova), _bit(_automatica),
 		_num(boss.distanza_bersaglio()), _num(_esecutore.distanza_muro()), _num(_vita_boss()), _num(_vita_giocatore()),
 		_bit(_giocatore.in_attacco), _bit(_giocatore.in_schivata), _bit(_giocatore.in_parata),
 		_bit(_giocatore.in_lancio_leggero), _num(boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0)), _bit(boss.occupato), _num(_stile.fermo_da)]
