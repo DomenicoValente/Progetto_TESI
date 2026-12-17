@@ -1,8 +1,8 @@
 class_name EsecutoreTattiche
 extends Node
-## Porta a termine la scelta (tattica o catena) data a un boss. È il piccolo "albero" intorno
+## Porta a termine la tattica data a un boss. È il piccolo "albero" intorno
 ## alla scelta da imparare, e non cambia tra persona e TBT. Quando il boss è libero prova, in ordine:
-##   1. sequenza in corso (catena, o risposta dopo una schivata) → azione successiva
+##   1. risposta dopo una schivata, se ce n'è una in corso → azione successiva
 ##   2. reazioni  → schiva un attacco da vicino; risponde a un lanciabile in arrivo
 ##   3. tattica   → la prima regola possibile (non durante la pausa tra due attacchi)
 ##   4. movimento → tiene la distanza voluta dalla tattica
@@ -26,11 +26,9 @@ const DISTANZA_ADDOSSO := 20.0       ## con distanza 0: più vicino di così gir
 var boss: Nemico
 var id_boss := ""                    ## "katana" o "ninja" (chiavi di TatticheBoss.BOSS)
 var tattica := ""                    ## id della tattica attiva ("" = nessuna: il boss aspetta)
-var catena := ""                     ## id della catena in corso ("" = nessuna)
 var arena := Rect2()                 ## la stanza, in pixel (per i dati: distanza dal muro)
 
-var _sequenza: Array = []            ## azioni ancora da fare (di una catena o dopo una schivata)
-var _catena_partita := false
+var _sequenza: Array = []            ## azioni ancora da fare dopo una schivata
 var _pausa := 0.0                    ## secondi prima del prossimo attacco
 var _difesa := false                 ## il giocatore sta schivando o parando
 var _scoperto := 0.0                 ## secondi in cui resta scoperto
@@ -50,7 +48,7 @@ func prendi(nuovo_boss: Nemico, id: String, stanza: Rect2) -> void:
 	id_boss = id
 	arena = stanza
 	tattica = ""
-	_fine_catena()
+	_sequenza = []
 	if boss.bt_player:
 		boss.bt_player.active = false
 	boss.azione_interrotta.connect(_on_azione_interrotta)
@@ -59,32 +57,12 @@ func prendi(nuovo_boss: Nemico, id: String, stanza: Rect2) -> void:
 	giocatore.azione_iniziata.connect(_on_azione_giocatore)
 
 
-## Quello che il boss sta facendo adesso: la catena in corso, altrimenti la tattica
-func in_corso() -> String:
-	return catena if catena != "" else tattica
-
-
 ## Nuova scelta. Vale da quando il boss finisce l'azione che sta facendo.
-func scegli(id: String) -> bool:
-	if attesa(id) > 0.0:
-		return false
+func scegli(id: String) -> void:
 	scelta_fatta.emit(id)
-	_fine_catena()
-	if TatticheBoss.e_catena(id_boss, id):
-		catena = id
-		_sequenza = TatticheBoss.scelta(id_boss, id)["catena"].duplicate()
-	else:
-		tattica = id
-		_pausa = 0.0
-	return true
-
-
-## Secondi prima di poter fare una scelta (0 = subito): una catena aspetta tutte le sue azioni
-func attesa(id: String) -> float:
-	var massima := 0.0
-	for azione in TatticheBoss.scelta(id_boss, id).get("catena", []):
-		massima = maxf(massima, boss.attesa(azione))
-	return massima
+	_sequenza = []
+	tattica = id
+	_pausa = 0.0
 
 
 ## Pixel dal boss al muro più vicino
@@ -127,13 +105,12 @@ func _osserva_difesa(delta: float) -> void:
 func _continua_sequenza() -> bool:
 	while not _sequenza.is_empty():
 		var azione: Nemico.Azione = _sequenza.pop_front()
-		if catena == "" and azione == A.ATTACCA and boss.distanza_bersaglio() > PORTATA_ATTACCO:
-			break   # risposta alla schivata: il giocatore non è più a portata
+		if azione == A.ATTACCA and boss.distanza_bersaglio() > PORTATA_ATTACCO:
+			break   # il giocatore non è più a portata
 		if not boss.esegui(azione):
 			break
-		_catena_partita = catena != ""
 		return true
-	_fine_catena()
+	_sequenza = []
 	return false
 
 
@@ -207,11 +184,4 @@ func _on_azione_terminata(azione: Nemico.Azione) -> void:
 
 
 func _on_azione_interrotta(_azione: Nemico.Azione) -> void:
-	if _catena_partita or catena == "":
-		_fine_catena()
-
-
-func _fine_catena() -> void:
-	catena = ""
 	_sequenza = []
-	_catena_partita = false

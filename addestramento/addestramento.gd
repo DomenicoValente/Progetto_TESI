@@ -1,6 +1,6 @@
 extends LivelloBase
 ## Addestramento di un boss (metodo di Sagredo-Olivenza et al. 2019, con due persone):
-## una combatte, l'altra ogni tanto mette in pausa e sceglie la tattica o la catena del boss.
+## una combatte, l'altra ogni tanto mette in pausa e sceglie la tattica del boss.
 ##   ChiComanda         → chi usa controller e tastiera
 ##   SceltaBoss         → quale boss e chi usa quale dispositivo
 ##   MenuTattiche       → pausa, stato e scelta

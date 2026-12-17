@@ -46,12 +46,42 @@ vertical_alignment = 1
 [node name="Stato" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 36.0
-offset_right = 206.0
-offset_bottom = 322.0
+offset_top = 40.0
+offset_right = 236.0
+offset_bottom = 80.0
 theme_override_constants/line_spacing = 1
 theme_override_font_sizes/font_size = 9
 text = "Stato"
+
+[node name="TitoloStile" type="Label" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 90.0
+offset_right = 236.0
+offset_bottom = 104.0
+theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
+theme_override_font_sizes/font_size = 9
+text = "Giocatore"
+
+[node name="Numeri" type="GridContainer" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 104.0
+offset_right = 236.0
+offset_bottom = 204.0
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 0
+columns = 2
+
+[node name="Ricariche" type="Label" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 16.0
+offset_top = 212.0
+offset_right = 236.0
+offset_bottom = 304.0
+theme_override_constants/line_spacing = 0
+theme_override_font_sizes/font_size = 9
+text = "In ricarica"
 
 [node name="Aiuto" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
@@ -65,20 +95,20 @@ text = "Aiuto"
 
 [node name="Linea" type="ColorRect" parent="Finestra/Pannello"]
 layout_mode = 0
-offset_left = 212.0
+offset_left = 240.0
 offset_top = 42.0
-offset_right = 214.0
+offset_right = 242.0
 offset_bottom = 320.0
 color = Color(0, 0, 0, 0.6)
 
 [node name="Elenco" type="GridContainer" parent="Finestra/Pannello"]
 layout_mode = 0
-offset_left = 228.0
-offset_top = 40.0
-offset_right = 550.0
+offset_left = 254.0
+offset_top = 38.0
+offset_right = 552.0
 offset_bottom = 324.0
 theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 5
+theme_override_constants/v_separation = 6
 columns = 2
 
 [node name="Conto" type="Label" parent="Finestra"]

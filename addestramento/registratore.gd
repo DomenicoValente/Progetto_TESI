@@ -23,7 +23,7 @@ var _azioni: Array = []              ## azioni di cui si scrive la ricarica
 var _tempo := 0.0
 var _al_prossimo := 0.0
 var _numero_scelte := 0
-# memoria: le ultime scelte (anche il ritorno alla tattica dopo una catena) e le ultime azioni fatte
+# memoria: le ultime tattiche e le ultime azioni fatte
 var _in_corso := "nessuna"
 var _scelte: Array[String] = ["nessuna", "nessuna"]    ## [precedente, penultima] rispetto a quella in corso
 var _da_scelta := 0.0
@@ -78,7 +78,7 @@ func _physics_process(delta: float) -> void:
 	_al_prossimo -= delta
 	if _al_prossimo <= 0.0:
 		_al_prossimo += INTERVALLO
-		_scrivi(_esecutore.in_corso(), false)
+		_scrivi(_esecutore.tattica, false)
 
 
 func _on_scelta_fatta(id: String) -> void:
