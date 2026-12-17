@@ -13,6 +13,7 @@ const DURATA_PASSO := 0.3            ## secondi per ogni passo
 var comandi: ChiComanda
 var esecutore: EsecutoreTattiche
 var giocatore: Giocatore
+var stile: StileGiocatore
 
 var _grilletto_premuto := false
 var _in_ripresa := false
@@ -97,13 +98,25 @@ func _aggiorna() -> void:
 	var id_boss := esecutore.id_boss
 	$Finestra/Pannello/Titolo.text = TatticheBoss.BOSS[id_boss]["nome"]
 	var attuale: String = TatticheBoss.scelta(id_boss, esecutore.in_corso()).get("nome", "nessuna")
-	var righe := ["Adesso: " + attuale, "",
+	var d := stile.dati()
+	var righe := ["Adesso: " + attuale,
 		"Distanza: %d" % roundi(boss.distanza_bersaglio()),
-		"Vita boss: %d%%" % roundi(100.0 * boss.current_health / boss.max_health),
-		"Vita giocatore: %d%%" % roundi(100.0 * giocatore.vita / giocatore.vita_max),
-		"Giocatore attacca: " + ("si" if giocatore.in_attacco else "no"), "", "Ricariche"]
+		"Vita del boss: %d%%" % roundi(100.0 * boss.current_health / boss.max_health),
+		"Vita del giocatore: %d%%" % roundi(100.0 * giocatore.vita / giocatore.vita_max), "",
+		"Giocatore, ultimi %d secondi" % roundi(StileGiocatore.FINESTRA),
+		"Attacchi: %d" % d["attacchi"],
+		"Lanci: %d" % d["lanci"],
+		"Schivate: %d" % d["schivate"],
+		"Parate: %d" % d["parate"],
+		"Distanza media: %d" % roundi(d["distanza_media"]),
+		"Danni fatti: %d%%" % roundi(d["danni_fatti"]),
+		"Danni subiti: %d%%" % roundi(d["danni_subiti"]), "",
+		"In ricarica"]
 	for azione in TatticheBoss.azioni_usate(id_boss):
-		righe.append("%s: %s" % [ComandiBoss.NOMI_AZIONI[azione], _secondi(boss.attesa(azione))])
+		if boss.attesa(azione) > 0.0:
+			righe.append("%s: %s" % [ComandiBoss.NOMI_AZIONI[azione], _secondi(boss.attesa(azione))])
+	if righe[-1] == "In ricarica":
+		righe[-1] = "Tutte le azioni sono pronte"
 	stato.text = "\n".join(righe)
 	for figlio in elenco.get_children():
 		elenco.remove_child(figlio)

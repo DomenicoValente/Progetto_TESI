@@ -5,16 +5,18 @@ extends Node
 ##   <cartella>/partite/<partita>.csv → una riga per campione, più una riga con nuova_scelta = 1
 ##                                      nel momento di ogni scelta (stato visto da chi sceglie)
 ##   <cartella>/elenco_partite.csv    → una riga per partita, con l'esito
-## La cartella è fuori dal gioco: Documenti/ninja-game-dati.
+## La cartella è fuori dal gioco: Documenti/ninja-game-dati/versione_2. Il numero cambia quando
+## cambiano le colonne o le tattiche, così partite diverse non si mescolano.
 
 const INTERVALLO := 0.1
-const CARTELLA := "ninja-game-dati"
+const CARTELLA := "ninja-game-dati/versione_2"
 
 @export var attivo := true           ## false: si gioca senza registrare
 var cartella := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA)
 
 var _esecutore: EsecutoreTattiche
 var _giocatore: Giocatore
+var _stile: StileGiocatore
 var _file: FileAccess
 var _partita := ""
 var _azioni: Array = []              ## azioni di cui si scrive la ricarica
@@ -33,11 +35,12 @@ func _ready() -> void:
 	process_physics_priority = -2    # registra prima che l'esecutore decida
 
 
-func inizia(esecutore: EsecutoreTattiche, giocatore: Giocatore) -> void:
+func inizia(esecutore: EsecutoreTattiche, giocatore: Giocatore, stile: StileGiocatore) -> void:
 	if not attivo:
 		return
 	_esecutore = esecutore
 	_giocatore = giocatore
+	_stile = stile
 	_azioni = TatticheBoss.azioni_usate(esecutore.id_boss)
 	_partita = "%s_%s" % [Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_"), esecutore.id_boss]
 	esecutore.scelta_fatta.connect(_on_scelta_fatta)
@@ -101,7 +104,10 @@ func _apri() -> bool:
 		return false
 	var colonne := ["partita", "boss", "tempo", "scelta", "nuova_scelta", "dist_giocatore", "dist_muro",
 		"vita_boss", "vita_giocatore", "giocatore_attacca", "giocatore_schiva", "giocatore_para",
-		"giocatore_lancia", "tempo_da_colpo", "boss_occupato"]
+		"giocatore_lancia", "tempo_da_colpo", "boss_occupato", "giocatore_fermo_da"]
+	# ultimi 10 secondi (vedi stile_giocatore.gd)
+	for dato in _stile.dati():
+		colonne.append("stile_" + dato)
 	for azione in _azioni:
 		colonne.append("ricarica_" + Nemico.Azione.keys()[azione].to_lower())
 	colonne.append_array(["scelta_precedente", "penultima_scelta", "tempo_da_scelta",
@@ -119,7 +125,9 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 	var riga := [_partita, _esecutore.id_boss, _num(_tempo), scelta, _bit(nuova),
 		_num(boss.distanza_bersaglio()), _num(_distanza_muro()), _num(_vita_boss()), _num(_vita_giocatore()),
 		_bit(_giocatore.in_attacco), _bit(_giocatore.in_schivata), _bit(_giocatore.in_parata),
-		_bit(_giocatore.in_lancio_leggero), _num(boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0)), _bit(boss.occupato)]
+		_bit(_giocatore.in_lancio_leggero), _num(boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0)), _bit(boss.occupato), _num(_stile.fermo_da)]
+	for valore in _stile.dati().values():
+		riga.append(_num(valore))
 	for azione in _azioni:
 		riga.append(_num(boss.attesa(azione)))
 	riga.append_array([_scelte[0], _scelte[1], _num(_da_scelta), _ultime_azioni[0], _ultime_azioni[1], _num(_da_azione)])

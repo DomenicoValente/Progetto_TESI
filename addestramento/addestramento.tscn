@@ -10,6 +10,7 @@
 [ext_resource type="PackedScene" path="res://addestramento/menu_tattiche.tscn" id="8_tattiche"]
 [ext_resource type="PackedScene" path="res://addestramento/scelta_boss.tscn" id="9_scelta"]
 [ext_resource type="Script" path="res://addestramento/registratore.gd" id="10_registratore"]
+[ext_resource type="Script" path="res://addestramento/stile_giocatore.gd" id="11_stile"]
 
 [sub_resource type="RectangleShape2D" id="Muro_orizzontale"]
 size = Vector2(640, 16)
@@ -94,6 +95,9 @@ script = ExtResource("6_comandi")
 
 [node name="EsecutoreTattiche" type="Node" parent="."]
 script = ExtResource("7_esecutore")
+
+[node name="StileGiocatore" type="Node" parent="."]
+script = ExtResource("11_stile")
 
 [node name="Registratore" type="Node" parent="."]
 script = ExtResource("10_registratore")

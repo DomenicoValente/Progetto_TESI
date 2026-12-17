@@ -5,6 +5,7 @@ extends LivelloBase
 ##   SceltaBoss         → quale boss e chi usa quale dispositivo
 ##   MenuTattiche       → pausa, stato e scelta
 ##   EsecutoreTattiche  → fa eseguire la scelta al boss
+##   StileGiocatore     → conta cosa ha fatto il giocatore negli ultimi 10 secondi
 ##   Registratore       → scrive i dati da cui si impara
 ## Ogni partita comincia con la scelta della prima tattica; quando uno dei due muore si
 ## ricomincia con lo stesso boss.
@@ -52,7 +53,9 @@ func _inizia(id: String) -> void:
 	barra_boss.visible = true
 	esecutore.prendi(boss, id)
 	$MenuTattiche.esecutore = esecutore
-	$Registratore.inizia(esecutore, giocatore)
+	$StileGiocatore.osserva(boss, giocatore)
+	$MenuTattiche.stile = $StileGiocatore
+	$Registratore.inizia(esecutore, giocatore, $StileGiocatore)
 	boss.morto.connect(_fine_partita.bind(id, "vince_giocatore"))
 	giocatore.morto.connect(_fine_partita.bind(id, "vince_boss"))
 	for i in 2:

@@ -22,6 +22,7 @@ class_name Giocatore
 signal vita_cambiata(vita: int, vita_max: int)
 signal morto
 signal danno_subito(quantita: int)   ## per la UI (numero del danno sopra il giocatore)
+signal azione_iniziata(comando: String)   ## un'azione è partita davvero (nomi come in COMANDI)
 signal pozioni_cambiate(rimaste: int)
 
 const SCENA_SHURIKEN := preload("res://oggetti/proiettili/shuriken.tscn")
@@ -304,6 +305,7 @@ func _inizia_attacco() -> void:
 	_dir_attacco = direzione
 	occupato = true
 	in_attacco = true
+	azione_iniziata.emit("attack")
 	_nemici_colpiti.clear()
 	var dati: Dictionary = HITBOX_ARMI[_arma]
 	if dati["forma"] == "rettangolo":
@@ -360,6 +362,7 @@ func _inizia_attacco_caricato() -> void:
 	_dir_attacco = direzione
 	occupato = true
 	_fase_caricato = "carica"
+	azione_iniziata.emit("attacco_caricato")
 	_tempo_caricato = 0.0
 	_nemici_colpiti.clear()
 	anim.play("idle_" + direzione)
@@ -462,6 +465,7 @@ func _inizia_lancio(tipo: String) -> void:
 		return                                   # oggetto finito
 	_oggetto_in_lancio = oggetto["id"]
 	_tipo_in_lancio = tipo
+	azione_iniziata.emit("lancia_leggero" if tipo == Inventario.LEGGERO else "lancia_pesante")
 	_tempo_pressione = Time.get_ticks_msec()
 	var veloce: float = oggetto.get("velocita_lancio", 1.0)   # alcuni oggetti si lanciano più in fretta
 	_attesa_lancio = ricarica_lancio / veloce
@@ -542,6 +546,7 @@ func _inizia_schivata(input: Vector2) -> void:
 	_attesa_schivata = ricarica_schivata
 	occupato = true
 	in_schivata = true
+	azione_iniziata.emit("schivata")
 	collision_layer = 0          # hitbox del corpo spenta: armi e proiettili non lo "vedono"
 	                             # (i muri lo bloccano ancora: dipende dalla maschera, non dal layer)
 	anim.play("roll_" + direzione, velocita_animazione_schivata)
@@ -560,6 +565,7 @@ func _inizia_parata() -> void:
 		return
 	Suoni.riproduci("parata")
 	in_parata = true
+	azione_iniziata.emit("parata")
 	occupato = true
 	_tempo_parata = 0.0
 	_attesa_parata = ricarica_parata
