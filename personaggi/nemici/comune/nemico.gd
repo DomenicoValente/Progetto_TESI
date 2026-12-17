@@ -25,7 +25,7 @@ class_name Nemico
 ## Reazioni (non sono decisioni): "colpito" interrompe tutto; "morto" ferma il nemico.
 
 ## (le nuove azioni vanno aggiunte IN FONDO: gli alberi salvano l'azione come numero)
-enum Azione { ATTENDI, INSEGUI, INDIETREGGIA, AGGIRA, ATTACCA, SCHIVA, LANCIA, VENTAGLIO, ASSALTO, KUNAI_ESPLOSIVO, RAFFICA_KUNAI, SCATTO, VORTICE, CATENA_SCATTI, SCHIVA_INDIETRO }
+enum Azione { ATTENDI, INSEGUI, INDIETREGGIA, AGGIRA, ATTACCA, SCHIVA, LANCIA, VENTAGLIO, ASSALTO, KUNAI_ESPLOSIVO, RAFFICA_KUNAI, SCATTO, VORTICE, CATENA_SCATTI }
 ## Azioni A DURATA (le altre restano attive finché non se ne sceglie un'altra): tabella unica.
 ##   "ricarica" = parametro della scena con i secondi minimi tra due usi
 ##   "puo"      = variabile del blackboard: true se l'azione può partire adesso
@@ -42,7 +42,6 @@ const AZIONI_A_DURATA := {
 	Azione.SCATTO: {"ricarica": &"ricarica_scatto", "puo": &"puo_scatto"},
 	Azione.VORTICE: {"ricarica": &"ricarica_vortice", "puo": &"puo_vortice"},
 	Azione.CATENA_SCATTI: {"ricarica": &"ricarica_catena_scatti", "puo": &"puo_catena_scatti"},
-	Azione.SCHIVA_INDIETRO: {"ricarica": &"ricarica_schivata", "puo": &"puo_schivare_indietro"},
 }
 ## attacchi rossi: con attacchi_rossi_inarrestabili li fermano solo parata, bombe e triboli
 const ATTACCHI_ROSSI := [Azione.ASSALTO, Azione.VORTICE]
@@ -242,7 +241,7 @@ func esegui(azione: Azione) -> bool:
 func _inizia(azione: Azione) -> bool:
 	match azione:
 		Azione.ATTACCA: return _inizia_attacco()
-		Azione.SCHIVA, Azione.SCHIVA_INDIETRO: return _inizia_schivata(azione)
+		Azione.SCHIVA: return _inizia_schivata()
 		Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI: return _inizia_lancio(azione)
 		Azione.ASSALTO: return _inizia_assalto()
 		Azione.SCATTO: return _inizia_scatto()
@@ -282,16 +281,14 @@ func _inizia_attacco() -> bool:
 
 
 ## SCHIVA: capriola indietro e di lato (a caso a destra o a sinistra).
-## SCHIVA_INDIETRO: lontano dal giocatore in linea retta. Hanno la ricarica in comune.
-func _inizia_schivata(azione: Azione) -> bool:
+func _inizia_schivata() -> bool:
 	var dir := Vector2.DOWN
 	if is_instance_valid(bersaglio):
-		dir = (global_position - bersaglio.global_position).normalized()
-		if azione == Azione.SCHIVA:
-			dir = dir.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
+		var via := (global_position - bersaglio.global_position).normalized()
+		dir = via.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
 	_direzione_schivata = dir
 	last_dir = Direzioni.da_vettore(dir)
-	azione_corrente = azione
+	azione_corrente = Azione.SCHIVA
 	occupato = true
 	_invulnerabile = true
 	_avvia_ricarica(Azione.SCHIVA)
@@ -304,7 +301,6 @@ func _inizia_schivata(azione: Azione) -> bool:
 		if _schivate_in_serie >= max_schivate_in_serie:
 			_attese[Azione.SCHIVA] = pausa_dopo_serie
 			_schivate_in_serie = 0
-	_attese[Azione.SCHIVA_INDIETRO] = _attese[Azione.SCHIVA]
 	anim.play("roll_" + last_dir)
 	return true
 
@@ -540,7 +536,7 @@ func _physics_process(delta: float) -> void:
 				velocity = -verso.normalized() * velocita_indietreggio
 			Azione.AGGIRA:
 				velocity = verso.normalized().orthogonal() * _verso_aggiramento * velocita_aggiramento
-			Azione.SCHIVA, Azione.SCHIVA_INDIETRO:
+			Azione.SCHIVA:
 				velocity = _direzione_schivata * velocita_schivata
 			Azione.ASSALTO:
 				velocity = _aggiorna_assalto(delta)
