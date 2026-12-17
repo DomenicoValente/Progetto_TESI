@@ -18,8 +18,8 @@ extends LivelloBase
 ## si attiva il nemico della stanza (parte il suo Behavior Tree). Senza finestra ("")
 ## il nemico si attiva appena il giocatore entra.
 ## Musica: nel tutorial suona sempre la traccia di combattimento (musica_fissa).
-## Ogni stanza ha un cancello che si apre quando i suoi nemici sono sconfitti;
-## a quel punto la vita del giocatore torna al massimo.
+## Ogni stanza ha un cancello che si apre quando i suoi nemici sono sconfitti.
+## La vita non si ricarica da sola: ci si cura con le pozioni o col letto.
 ## Se il giocatore muore, il tutorial ricomincia.
 
 const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
@@ -81,16 +81,13 @@ func _on_entra_in_stanza(corpo: Node2D, indice: int) -> void:
 
 
 ## Chiamata quando muore un nemico: se nella stanza non ne restano, il cancello si apre
-## e il giocatore recupera tutta la vita
 func _controlla_stanza(indice: int) -> void:
 	for percorso in STANZE[indice]["nemici"]:
 		if not get_node(percorso).is_dead:
 			return
 	_stanze_finite[indice] = true
 	_apri_cancello(get_node(STANZE[indice]["cancello"]))
-	giocatore.heal(giocatore.vita_max)
 	Suoni.riproduci("cancello_aperto")
-	Suoni.riproduci("vita_ripristinata")
 
 
 func _apri_cancello(cancello: StaticBody2D) -> void:
