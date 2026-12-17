@@ -1,6 +1,8 @@
 extends Control
 ## Menu con cui una persona sceglie la tattica del boss. Mette il gioco in pausa
 ## totale, mostra lo stato e le scelte possibili, e riparte dopo un breve conto alla rovescia.
+## Lo schermo lo vede anche chi combatte: delle tattiche mostra solo tasto e nome, senza dire
+## quale è attiva né cosa fa il boss (i dettagli sono in tattiche_boss.gd).
 ## Risponde solo al dispositivo di chi sceglie le tattiche (vedi chi_comanda.gd):
 ##   controller → R2 apre e annulla, il tasto accanto al nome sceglie
 ##   tastiera   → T apre e annulla, i numeri da 1 a 4 scelgono
@@ -23,7 +25,6 @@ var _in_ripresa := false
 @onready var conto: Label = $Finestra/Conto
 @onready var stato: Label = $Finestra/Pannello/Stato
 @onready var numeri: GridContainer = $Finestra/Pannello/Numeri
-@onready var ricariche: Label = $Finestra/Pannello/Ricariche
 @onready var elenco: GridContainer = $Finestra/Pannello/Elenco
 
 
@@ -98,7 +99,6 @@ func _aggiorna() -> void:
 	var id_boss := esecutore.id_boss
 	$Finestra/Pannello/Titolo.text = TatticheBoss.BOSS[id_boss]["nome"]
 	stato.text = "\n".join([
-		"Tattica: " + TatticheBoss.scelta(id_boss, esecutore.tattica).get("nome", "nessuna"),
 		"Vita del boss: %d%%" % roundi(100.0 * boss.current_health / boss.max_health),
 		"Vita del giocatore: %d%%" % roundi(100.0 * giocatore.vita / giocatore.vita_max)])
 	$Finestra/Pannello/TitoloStile.text = "Giocatore, ultimi %d secondi" % roundi(StileGiocatore.FINESTRA)
@@ -109,17 +109,13 @@ func _aggiorna() -> void:
 			["danni fatti", d["danni_fatti"], "%"], ["danni subiti", d["danni_subiti"], "%"],
 			["dist. media", d["distanza_media"], ""], ["dist. ora", boss.distanza_bersaglio(), ""]]:
 		_aggiungi_numero(voce[0], "%d%s" % [roundi(voce[1]), voce[2]])
-	var righe := ["In ricarica"]
-	for azione in TatticheBoss.azioni_usate(id_boss):
-		if boss.attesa(azione) > 0.0:
-			righe.append("%s: %s" % [ComandiBoss.NOMI_AZIONI[azione], ("%.1f s" % boss.attesa(azione)).replace(".", ",")])
-	ricariche.text = "\n".join(righe) if righe.size() > 1 else "Tutte le azioni sono pronte"
 	_svuota(elenco)
 	var da_tastiera := comandi.boss == ChiComanda.TASTIERA
 	$Finestra/Pannello/Aiuto.text = "" if esecutore.tattica == "" else ("T" if da_tastiera else "R2") + ": continua senza cambiare"
 	var scelte: Dictionary = TatticheBoss.BOSS[id_boss]["scelte"]
 	for tasto in scelte:
-		_aggiungi_tattica(tasto, scelte.keys().find(tasto) + 1, scelte[tasto])
+		elenco.add_child(_icona_tasto(tasto, scelte.keys().find(tasto) + 1))
+		elenco.add_child(_etichetta(scelte[tasto]["nome"], 18, Color.WHITE))
 
 
 func _svuota(contenitore: Container) -> void:
@@ -135,28 +131,6 @@ func _aggiungi_numero(nome: String, valore: String) -> void:
 	riga.add_child(_etichetta(valore, 18, Color.WHITE))
 	riga.add_child(_etichetta(nome, 9, CHIARO))
 	numeri.add_child(riga)
-
-
-## Una tattica: tasto, nome, quando usarla, cosa fa il boss e i suoi parametri
-func _aggiungi_tattica(tasto: String, numero: int, voce: Dictionary) -> void:
-	elenco.add_child(_icona_tasto(tasto, numero))
-	var testi := VBoxContainer.new()
-	testi.add_theme_constant_override("separation", 0)
-	testi.add_child(_etichetta(voce["nome"], 18, Color.WHITE))
-	testi.add_child(_etichetta("Se " + TatticheBoss.QUANDO[voce["id"]], 9, ORO))
-	testi.add_child(_etichetta("Il boss " + voce["nota"], 9, CHIARO))
-	testi.add_child(_etichetta(_parametri(voce), 9, CHIARO))
-	elenco.add_child(testi)
-
-
-## I parametri fissi della tattica (tattiche_boss.gd), in breve
-func _parametri(voce: Dictionary) -> String:
-	var distanza := "addosso" if voce["distanza"] <= 0.0 else "%d" % roundi(voce["distanza"])
-	var pausa: Array = voce["pausa"]
-	var attesa := "no" if pausa[1] <= 0.0 else ("%.1f s" % pausa[1]).replace(".", ",")
-	if pausa[0] < pausa[1]:
-		attesa = "0-" + attesa
-	return "Distanza: %s   Schiva: %d%%   Pausa: %s" % [distanza, roundi(100.0 * voce["schivata"]), attesa]
 
 
 func _etichetta(testo: String, grandezza: int, colore: Color) -> Label:

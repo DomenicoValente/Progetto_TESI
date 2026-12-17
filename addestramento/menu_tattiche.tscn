@@ -25,15 +25,15 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.35)
 
 [node name="Pannello" type="Panel" parent="Finestra"]
-offset_left = 40.0
-offset_top = 14.0
-offset_right = 600.0
-offset_bottom = 346.0
+offset_left = 90.0
+offset_top = 70.0
+offset_right = 550.0
+offset_bottom = 290.0
 
 [node name="Titolo" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_top = 5.0
-offset_right = 560.0
+offset_right = 460.0
 offset_bottom = 33.0
 theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -46,9 +46,9 @@ vertical_alignment = 1
 [node name="Stato" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 40.0
+offset_top = 44.0
 offset_right = 236.0
-offset_bottom = 80.0
+offset_bottom = 72.0
 theme_override_constants/line_spacing = 1
 theme_override_font_sizes/font_size = 9
 text = "Stato"
@@ -56,9 +56,9 @@ text = "Stato"
 [node name="TitoloStile" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 90.0
+offset_top = 86.0
 offset_right = 236.0
-offset_bottom = 104.0
+offset_bottom = 100.0
 theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
 theme_override_font_sizes/font_size = 9
 text = "Giocatore"
@@ -66,49 +66,39 @@ text = "Giocatore"
 [node name="Numeri" type="GridContainer" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 104.0
+offset_top = 102.0
 offset_right = 236.0
-offset_bottom = 204.0
+offset_bottom = 198.0
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 0
 columns = 2
 
-[node name="Ricariche" type="Label" parent="Finestra/Pannello"]
-layout_mode = 0
-offset_left = 16.0
-offset_top = 212.0
-offset_right = 236.0
-offset_bottom = 304.0
-theme_override_constants/line_spacing = 0
-theme_override_font_sizes/font_size = 9
-text = "In ricarica"
-
 [node name="Aiuto" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 16.0
-offset_top = 308.0
-offset_right = 206.0
-offset_bottom = 322.0
+offset_top = 203.0
+offset_right = 236.0
+offset_bottom = 217.0
 theme_override_colors/font_color = Color(1, 0.84, 0.35, 1)
 theme_override_font_sizes/font_size = 9
 text = "Aiuto"
 
 [node name="Linea" type="ColorRect" parent="Finestra/Pannello"]
 layout_mode = 0
-offset_left = 240.0
-offset_top = 42.0
-offset_right = 242.0
-offset_bottom = 320.0
+offset_left = 246.0
+offset_top = 44.0
+offset_right = 248.0
+offset_bottom = 206.0
 color = Color(0, 0, 0, 0.6)
 
 [node name="Elenco" type="GridContainer" parent="Finestra/Pannello"]
 layout_mode = 0
-offset_left = 254.0
-offset_top = 38.0
-offset_right = 552.0
-offset_bottom = 324.0
+offset_left = 268.0
+offset_top = 46.0
+offset_right = 450.0
+offset_bottom = 206.0
 theme_override_constants/h_separation = 10
-theme_override_constants/v_separation = 6
+theme_override_constants/v_separation = 16
 columns = 2
 
 [node name="Conto" type="Label" parent="Finestra"]
