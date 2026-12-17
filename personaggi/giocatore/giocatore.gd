@@ -34,6 +34,10 @@ const SCENA_BOMBA_TRIBOLI := preload("res://oggetti/proiettili/bomba_triboli.tsc
 @export_group("Movimento")
 @export var velocita := 80.0
 
+@export_group("Reattività dei comandi")
+@export var memoria_comandi := 0.25             ## un tasto premuto mentre si è occupati resta valido per questi secondi
+@export var annulla_recuperi := true            ## true: la parte finale di schivata, attacco e lancio leggero si può saltare
+
 @export_group("Attacco caricato")
 @export var durata_carica := 0.35               ## secondi in cui lo sprite trema prima dello scatto
 @export var durata_scatto := 0.6                ## secondi dello scatto in avanti (totale ≈ 1 s)
@@ -124,6 +128,8 @@ var is_dead := false
 var in_lancio_leggero := false ## lancio leggero in corso: si può camminare, ma non fare altre azioni
 var in_cerimonia := false      ## fine livello (raccoglie e alza la bandierina): fermo e non colpibile
 
+var _comando := ""             ## ultimo comando premuto, in attesa di poter partire ("" = nessuno)
+var _tempo_comando := 0.0      ## secondi per cui resta ancora valido
 var _arma := "katana"          ## arma usata nell'attacco in corso
 var _direzione_schivata := Vector2.ZERO
 var _attesa_schivata := 0.0
@@ -169,6 +175,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if in_cerimonia:
+		_comando = ""
 		velocity = Vector2.ZERO
 		return   # le animazioni della cerimonia partono da raccogli_oggetto() e alza_oggetto()
 	# la pozione si usa in qualsiasi momento (anche mentre si attacca o si schiva)
@@ -176,6 +183,9 @@ func _physics_process(delta: float) -> void:
 		usa_pozione()
 
 	var input := Input.get_vector("left", "right", "up", "down")
+	_leggi_comando(delta)
+	if annulla_recuperi and _comando != "" and _comando_pronto() and _in_recupero():
+		_salta_recupero()
 
 	if _fase_caricato != "":
 		_aggiorna_attacco_caricato(delta)
@@ -198,23 +208,82 @@ func _physics_process(delta: float) -> void:
 		if input != Vector2.ZERO:
 			direzione = Direzioni.da_vettore(input)
 			mira = input.normalized()
-		if in_lancio_leggero:
-			pass                                  # durante il lancio leggero si cammina e basta
-		elif Input.is_action_just_pressed("attack"):
-			_inizia_attacco()
-		elif Input.is_action_just_pressed("attacco_caricato"):
-			_inizia_attacco_caricato()
-		elif Input.is_action_just_pressed("lancia_leggero"):
-			_inizia_lancio(Inventario.LEGGERO)
-		elif Input.is_action_just_pressed("lancia_pesante"):
-			_inizia_lancio(Inventario.PESANTE)
-		elif Input.is_action_just_pressed("parata"):
-			_inizia_parata()
-		elif Input.is_action_just_pressed("schivata"):
-			_inizia_schivata(input)
+		if not in_lancio_leggero:                 # durante il lancio leggero si cammina e basta
+			_esegui_comando(input)
 
 	move_and_slide()
 	_aggiorna_animazione()
+
+
+# =====================================================================
+#  COMANDI: un tasto premuto mentre il giocatore è occupato non va perso.
+#  Resta in memoria per `memoria_comandi` secondi e parte appena possibile;
+#  conta solo l'ultimo tasto premuto. Inoltre la parte finale di alcune azioni
+#  (quando il colpo o il lancio è già partito) si può saltare:
+#    schivata (ultimo fotogramma)         → qualsiasi altra azione
+#    attacco (ultimo fotogramma)          → schivata o parata
+#    lancio leggero (dopo il lancio)      → attacchi, schivata o parata
+# =====================================================================
+
+const COMANDI := ["attack", "attacco_caricato", "lancia_leggero", "lancia_pesante", "parata", "schivata"]
+
+
+func _leggi_comando(delta: float) -> void:
+	_tempo_comando -= delta
+	if _tempo_comando <= 0.0:
+		_comando = ""
+	for comando in COMANDI:
+		if Input.is_action_just_pressed(comando):
+			_comando = comando
+			_tempo_comando = memoria_comandi
+			return
+
+
+## false se l'azione è ancora in ricarica: il comando aspetta
+func _comando_pronto() -> bool:
+	match _comando:
+		"schivata": return _attesa_schivata <= 0.0
+		"parata": return _attesa_parata <= 0.0
+		"lancia_leggero", "lancia_pesante": return _attesa_lancio <= 0.0
+	return true
+
+
+func _esegui_comando(input: Vector2) -> void:
+	if _comando == "" or not _comando_pronto():
+		return
+	var comando := _comando
+	_comando = ""
+	match comando:
+		"attack": _inizia_attacco()
+		"attacco_caricato": _inizia_attacco_caricato()
+		"lancia_leggero": _inizia_lancio(Inventario.LEGGERO)
+		"lancia_pesante": _inizia_lancio(Inventario.PESANTE)
+		"parata": _inizia_parata()
+		"schivata": _inizia_schivata(input)
+
+
+## true se l'azione in corso è nella parte finale e il comando in attesa può saltarla
+func _in_recupero() -> bool:
+	if stordito:
+		return false
+	if in_schivata:
+		return _comando != "schivata" and anim.frame >= 2
+	if in_attacco:
+		return _comando in ["schivata", "parata"] and anim.frame >= 3
+	if in_lancio_leggero:
+		return not _comando.begins_with("lancia") and _oggetto_in_lancio == "" and anim.frame >= 2
+	return false
+
+
+func _salta_recupero() -> void:
+	if in_schivata:
+		in_schivata = false
+		collision_layer = _layer_corpo   # hitbox del corpo di nuovo attiva
+	if in_attacco:
+		in_attacco = false
+		hitbox_shape.set_deferred("disabled", true)
+	in_lancio_leggero = false
+	occupato = false
 
 
 func _aggiorna_animazione() -> void:
