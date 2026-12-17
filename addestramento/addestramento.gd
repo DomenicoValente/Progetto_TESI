@@ -51,7 +51,7 @@ func _inizia(id: String) -> void:
 	prepara_livello(nuovo, LIMITI_TELECAMERA)
 	$BarraBoss/Nome.text = dati["nome"].to_upper()
 	barra_boss.visible = true
-	esecutore.prendi(boss, id)
+	esecutore.prendi(boss, id, LIMITI_TELECAMERA)
 	$MenuTattiche.esecutore = esecutore
 	$StileGiocatore.osserva(boss, giocatore)
 	$MenuTattiche.stile = $StileGiocatore

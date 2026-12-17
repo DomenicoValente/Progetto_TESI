@@ -1,22 +1,43 @@
 class_name EsecutoreTattiche
 extends Node
 ## Porta a termine la scelta (tattica o catena) data a un boss. È il piccolo "albero" intorno
-## alla scelta da imparare, e non cambia tra persona e TBT:
-##   1. catena in corso → azione successiva
-##   2. reazione        → schiva se il giocatore attacca da vicino
-##   3. tattica         → la prima regola possibile
+## alla scelta da imparare, e non cambia tra persona e TBT. Quando il boss è libero prova, in ordine:
+##   1. sequenza in corso (catena, o risposta dopo una schivata) → azione successiva
+##   2. reazioni  → schiva un attacco da vicino; risponde a un lanciabile in arrivo
+##   3. tattica   → la prima regola possibile (non durante la pausa tra due attacchi)
+##   4. movimento → tiene la distanza voluta dalla tattica
 ## Chi decide chiama solo scegli(id): adesso una persona (menu_tattiche.gd), poi il TBT.
 ## Il boss usa esegui(), come con il suo Behavior Tree, quindi con le stesse regole.
 
 signal scelta_fatta(id: String)      ## emesso PRIMA di applicare la scelta: lo stato è quello visto da chi ha deciso
 
+const A := Nemico.Azione
+## Azioni per spostarsi: non fanno partire la pausa tra gli attacchi e non la aspettano
+const SPOSTAMENTI := [A.SCHIVA, A.SCATTO, A.CATENA_SCATTI]
+const PORTATA_ATTACCO := 22.0        ## dopo una schivata attacca solo se il giocatore è così vicino
+const RAGGIO_LANCI := 60.0           ## un lanciabile "sta arrivando" da più vicino di così
+const TEMPO_SCOPERTO := 0.5          ## secondi dopo una schivata o una parata in cui il giocatore è scoperto
+const TEMPO_PASSIVO := 1.5           ## secondi senza attacchi né lanci per la condizione GIOCATORE_PASSIVO
+const TEMPO_AGGRESSIVO := 2.0        ## secondi dall'ultimo attacco per la condizione GIOCATORE_AGGRESSIVO
+const TEMPO_LANCIO := 3.0            ## secondi dall'ultimo lancio per la condizione GIOCATORE_LANCIA
+const TOLLERANZA := 12.0             ## pixel di scarto ammessi dalla distanza da tenere
+const DISTANZA_ADDOSSO := 20.0       ## con distanza 0: più vicino di così gira intorno invece di inseguire
+
 var boss: Nemico
 var id_boss := ""                    ## "katana" o "ninja" (chiavi di TatticheBoss.BOSS)
 var tattica := ""                    ## id della tattica attiva ("" = nessuna: il boss aspetta)
 var catena := ""                     ## id della catena in corso ("" = nessuna)
+var arena := Rect2()                 ## la stanza, in pixel (per i dati: distanza dal muro)
 
-var _azioni_catena: Array = []       ## azioni ancora da fare
+var _sequenza: Array = []            ## azioni ancora da fare (di una catena o dopo una schivata)
 var _catena_partita := false
+var _pausa := 0.0                    ## secondi prima del prossimo attacco
+var _difesa := false                 ## il giocatore sta schivando o parando
+var _scoperto := 0.0                 ## secondi in cui resta scoperto
+var _da_attacco := 99.0              ## secondi dall'ultimo attacco del giocatore
+var _da_lancio := 99.0               ## secondi dall'ultimo lancio del giocatore
+var _attacco_visto := false          ## per ogni attacco del giocatore si decide una volta sola se schivare
+var _vuole_schivare := false
 
 
 func _ready() -> void:
@@ -24,14 +45,18 @@ func _ready() -> void:
 
 
 ## Prende il posto del Behavior Tree di `nuovo_boss`, che resta spento
-func prendi(nuovo_boss: Nemico, id: String) -> void:
+func prendi(nuovo_boss: Nemico, id: String, stanza: Rect2) -> void:
 	boss = nuovo_boss
 	id_boss = id
+	arena = stanza
 	tattica = ""
 	_fine_catena()
 	if boss.bt_player:
 		boss.bt_player.active = false
-	boss.azione_interrotta.connect(func(_azione): if _catena_partita: _fine_catena())
+	boss.azione_interrotta.connect(_on_azione_interrotta)
+	boss.azione_terminata.connect(_on_azione_terminata)
+	var giocatore: Giocatore = get_tree().get_first_node_in_group("player")
+	giocatore.azione_iniziata.connect(_on_azione_giocatore)
 
 
 ## Quello che il boss sta facendo adesso: la catena in corso, altrimenti la tattica
@@ -47,9 +72,10 @@ func scegli(id: String) -> bool:
 	_fine_catena()
 	if TatticheBoss.e_catena(id_boss, id):
 		catena = id
-		_azioni_catena = TatticheBoss.scelta(id_boss, id)["catena"].duplicate()
+		_sequenza = TatticheBoss.scelta(id_boss, id)["catena"].duplicate()
 	else:
 		tattica = id
+		_pausa = 0.0
 	return true
 
 
@@ -61,37 +87,131 @@ func attesa(id: String) -> float:
 	return massima
 
 
-func _physics_process(_delta: float) -> void:
-	if not is_instance_valid(boss) or boss.is_dead or boss.occupato:
+## Pixel dal boss al muro più vicino
+func distanza_muro() -> float:
+	var p := boss.global_position
+	return minf(minf(p.x - arena.position.x, arena.end.x - p.x), minf(p.y - arena.position.y, arena.end.y - p.y))
+
+
+func _physics_process(delta: float) -> void:
+	if not is_instance_valid(boss) or boss.is_dead or tattica == "":
 		return
-	if catena != "":
-		if not _azioni_catena.is_empty() and boss.esegui(_azioni_catena.pop_front()):
-			_catena_partita = true
-			return
-		_fine_catena()
+	var dati := TatticheBoss.scelta(id_boss, tattica)
+	_pausa = maxf(0.0, _pausa - delta)
+	_da_attacco += delta
+	_da_lancio += delta
+	_osserva_attacco(dati)
+	_osserva_difesa(delta)
+	if boss.occupato or _continua_sequenza() or _reagisci(dati) or _attacca(dati):
+		return
+	_muovi(dati["distanza"])
+
+
+## Appena il giocatore attacca si decide se schivare: la probabilità vale per l'attacco intero
+func _osserva_attacco(dati: Dictionary) -> void:
+	var attacca: bool = is_instance_valid(boss.bersaglio) and boss.bersaglio.get("in_attacco") == true
+	if attacca and not _attacco_visto:
+		_vuole_schivare = randf() < dati["schivata"]
+	elif not attacca:
+		_vuole_schivare = false
+	_attacco_visto = attacca
+
+
+## Finita una schivata o una parata, il giocatore per un attimo non può rifarla
+func _osserva_difesa(delta: float) -> void:
+	var difesa: bool = is_instance_valid(boss.bersaglio) and (boss.bersaglio.get("in_schivata") == true or boss.bersaglio.get("in_parata") == true)
+	_scoperto = TEMPO_SCOPERTO if _difesa and not difesa else maxf(0.0, _scoperto - delta)
+	_difesa = difesa
+
+
+func _continua_sequenza() -> bool:
+	while not _sequenza.is_empty():
+		var azione: Nemico.Azione = _sequenza.pop_front()
+		if catena == "" and azione == A.ATTACCA and boss.distanza_bersaglio() > PORTATA_ATTACCO:
+			break   # risposta alla schivata: il giocatore non è più a portata
+		if not boss.esegui(azione):
+			break
+		_catena_partita = catena != ""
+		return true
+	_fine_catena()
+	return false
+
+
+func _reagisci(dati: Dictionary) -> bool:
+	if _vuole_schivare and boss.distanza_bersaglio() < TatticheBoss.BOSS[id_boss]["distanza_schivata"] and boss.esegui(A.SCHIVA):
+		_sequenza = dati["dopo_schivata"].duplicate()
+		return true
+	if dati["contro_lanci"].is_empty() or not lancio_in_arrivo():
+		return false
+	for azione in dati["contro_lanci"]:
+		if boss.esegui(azione):
+			return true
+	return false
+
+
+## true se un lanciabile del giocatore è vicino e vola verso il boss
+func lancio_in_arrivo() -> bool:
+	for lanciabile in get_tree().get_nodes_in_group(Lanciabili.GRUPPO):
+		if lanciabile.get("gruppo_bersaglio") != "enemies":
+			continue
+		var verso: Vector2 = boss.global_position - lanciabile.global_position
+		if verso.length() < RAGGIO_LANCI and verso.normalized().dot(lanciabile.direzione) > 0.8:
+			return true
+	return false
+
+
+func _attacca(dati: Dictionary) -> bool:
 	var distanza := boss.distanza_bersaglio()
-	if _giocatore_attacca() and distanza < TatticheBoss.BOSS[id_boss]["distanza_schivata"] and boss.esegui(Nemico.Azione.SCHIVA):
-		return
-	for regola in TatticheBoss.scelta(id_boss, tattica).get("regole", []):
+	for regola in dati["regole"]:
+		if _pausa > 0.0 and not regola[0] in SPOSTAMENTI:
+			continue
 		if distanza >= regola[1] and distanza <= regola[2] and _vale(regola) and boss.esegui(regola[0]):
-			return
-	if tattica == "":
-		boss.esegui(Nemico.Azione.ATTENDI)
+			return true
+	return false
 
 
 func _vale(regola: Array) -> bool:
 	if regola.size() < 4:
 		return true
-	if regola[3] == TatticheBoss.FASE_2:
-		return boss.current_health <= boss.max_health * 0.5
-	return _giocatore_attacca()
+	match regola[3]:
+		TatticheBoss.GIOCATORE_SCOPERTO: return _scoperto > 0.0
+		TatticheBoss.GIOCATORE_PASSIVO: return minf(_da_attacco, _da_lancio) > TEMPO_PASSIVO
+		TatticheBoss.GIOCATORE_AGGRESSIVO: return _da_attacco < TEMPO_AGGRESSIVO
+		TatticheBoss.GIOCATORE_LANCIA: return _da_lancio < TEMPO_LANCIO
+	return false
 
 
-func _giocatore_attacca() -> bool:
-	return is_instance_valid(boss.bersaglio) and boss.bersaglio.get("in_attacco") == true
+func _muovi(distanza_voluta: float) -> void:
+	var distanza := boss.distanza_bersaglio()
+	if distanza_voluta <= 0.0:
+		boss.esegui(A.INSEGUI if distanza > DISTANZA_ADDOSSO else A.AGGIRA)
+	elif distanza > distanza_voluta + TOLLERANZA:
+		boss.esegui(A.INSEGUI)
+	elif distanza < distanza_voluta - TOLLERANZA:
+		boss.esegui(A.INDIETREGGIA)
+	else:
+		boss.esegui(A.AGGIRA)
+
+
+func _on_azione_giocatore(comando: String) -> void:
+	if comando in StileGiocatore.ATTACCHI:
+		_da_attacco = 0.0
+	elif comando in StileGiocatore.LANCI:
+		_da_lancio = 0.0
+
+
+func _on_azione_terminata(azione: Nemico.Azione) -> void:
+	if tattica != "" and not azione in SPOSTAMENTI:
+		var pausa: Array = TatticheBoss.scelta(id_boss, tattica)["pausa"]
+		_pausa = randf_range(pausa[0], pausa[1])
+
+
+func _on_azione_interrotta(_azione: Nemico.Azione) -> void:
+	if _catena_partita or catena == "":
+		_fine_catena()
 
 
 func _fine_catena() -> void:
 	catena = ""
-	_azioni_catena = []
+	_sequenza = []
 	_catena_partita = false

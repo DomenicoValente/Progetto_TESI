@@ -123,7 +123,7 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 		_in_corso = scelta
 	var boss := _esecutore.boss
 	var riga := [_partita, _esecutore.id_boss, _num(_tempo), scelta, _bit(nuova),
-		_num(boss.distanza_bersaglio()), _num(_distanza_muro()), _num(_vita_boss()), _num(_vita_giocatore()),
+		_num(boss.distanza_bersaglio()), _num(_esecutore.distanza_muro()), _num(_vita_boss()), _num(_vita_giocatore()),
 		_bit(_giocatore.in_attacco), _bit(_giocatore.in_schivata), _bit(_giocatore.in_parata),
 		_bit(_giocatore.in_lancio_leggero), _num(boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0)), _bit(boss.occupato), _num(_stile.fermo_da)]
 	for valore in _stile.dati().values():
@@ -135,13 +135,6 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 	_file.flush()                    # se il gioco si chiude male i dati restano
 	if cambiata:
 		_da_scelta = 0.0             # da qui conta il tempo della nuova scelta
-
-
-## Pixel dal boss al bordo più vicino dell'arena
-func _distanza_muro() -> float:
-	var p := _esecutore.boss.global_position
-	var arena: Rect2i = get_parent().LIMITI_TELECAMERA
-	return minf(minf(p.x - arena.position.x, arena.end.x - p.x), minf(p.y - arena.position.y, arena.end.y - p.y))
 
 
 func _vita_boss() -> float:

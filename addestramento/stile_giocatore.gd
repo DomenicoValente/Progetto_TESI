@@ -57,7 +57,8 @@ func _physics_process(delta: float) -> void:
 	_al_prossimo -= delta
 	if _al_prossimo <= 0.0:
 		_al_prossimo += PASSO
-		_aggiungi("distanza_media", _boss.distanza_bersaglio())
+		if is_finite(_boss.distanza_bersaglio()):   # all'inizio il boss non ha ancora visto il giocatore
+			_aggiungi("distanza_media", _boss.distanza_bersaglio())
 	while not _eventi.is_empty() and _eventi[0][0] < _tempo - FINESTRA:
 		_eventi.pop_front()
 
