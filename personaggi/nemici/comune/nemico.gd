@@ -118,8 +118,8 @@ signal morto
 @export var max_schivate_in_serie := 0        ## 0 = nessun limite; es. 2: dopo 2 schivate di fila pausa di `pausa_dopo_serie`
 @export var pausa_dopo_serie := 3.0           ## secondi senza schivate dopo una serie completa
 @export var finestra_serie_schivate := 1.5    ## una schivata entro questi secondi dalla ricarica della precedente è "in serie"
-@export var sempre_addosso := false           ## true: mai fermo in ATTENDI. Finita un'azione riprende subito a inseguire;
-											  ## colpito, lampeggia e interrompe l'azione ma non resta a barcollare
+@export var sempre_addosso := false           ## true: mai fermo in ATTENDI. Finita un'azione (o il barcollamento
+											  ## di un colpo subito) riprende subito a inseguire
 @export_group("")
 
 @export_group("Scatto in avanti")
@@ -477,14 +477,7 @@ func take_damage(amount: int, _da_posizione: Vector2 = Vector2.INF) -> void:
 	if azione_corrente in AZIONI_A_DURATA:
 		azione_interrotta.emit(azione_corrente)
 		azione_terminata.emit(azione_corrente)
-	if sempre_addosso:
-		# niente barcollamento: lampeggia e riprende subito a venirti addosso
-		_scatti_catena.clear()
-		_invulnerabile = false
-		azione_corrente = Azione.INSEGUI
-		occupato = false
-		_lampeggia()
-		return
+	_scatti_catena.clear()
 	azione_corrente = Azione.ATTENDI
 	stordito = true
 	occupato = true
@@ -670,7 +663,7 @@ func _on_animation_finished() -> void:
 		stordito = false
 		occupato = false
 		_contraccolpo = Vector2.ZERO
-		azione_corrente = Azione.ATTENDI
+		azione_corrente = Azione.INSEGUI if sempre_addosso else Azione.ATTENDI
 
 
 func _termina(azione: Azione) -> void:
