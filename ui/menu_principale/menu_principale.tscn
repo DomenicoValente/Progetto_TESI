@@ -130,10 +130,6 @@ text = "Livello 1"
 layout_mode = 2
 text = "Livello 2"
 
-[node name="Livello3" type="Button" parent="gioca_MM/Panel/VBoxLivelli"]
-layout_mode = 2
-text = "Livello 3"
-
 [node name="Addestramento" type="Button" parent="gioca_MM/Panel/VBoxLivelli"]
 layout_mode = 2
 text = "Addestramento"
@@ -278,7 +274,6 @@ bus = &"Musica"
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Tutorial" to="." method="_on_tutorial_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello1" to="." method="_on_livello_1_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello2" to="." method="_on_livello_2_pressed"]
-[connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Livello3" to="." method="_on_livello_3_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Addestramento" to="." method="_on_addestramento_pressed"]
 [connection signal="pressed" from="gioca_MM/Panel/VBoxLivelli/Indietro" to="." method="_on_indietro_gioca_pressed"]
 [connection signal="pressed" from="options_MM/Panel/HBoxContainer/Comandi" to="." method="_on_comandi_pressed"]

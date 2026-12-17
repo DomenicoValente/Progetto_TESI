@@ -2,7 +2,7 @@ extends Control
 ## Menu principale. Come in ADNS, ogni "pagina" del menu sta su un CanvasLayer
 ## della stessa scena e viene mostrata o nascosta:
 ##   CanvasLayer    → pagina principale (Gioca, Opzioni, Esci dal gioco)
-##   gioca_MM       → scelta del livello (Tutorial, Livello 1, 2 e 3, Addestramento)
+##   gioca_MM       → scelta del livello (Tutorial, Livello 1, Livello 2, Addestramento)
 ##   options_MM     → opzioni, con i pulsanti in alto (Comandi, Suono, Indietro)
 ##   comandi_menu   → pannello dei comandi (sopra le opzioni)
 ##   suono_menu     → pannello dei volumi (sopra le opzioni)
@@ -13,7 +13,6 @@ const LIVELLI := {
 	"tutorial": "res://livelli/tutorial.tscn",
 	"livello_1": "res://livelli/livello_1.tscn",
 	"livello_2": "res://livelli/livello_2.tscn",
-	"livello_3": "res://livelli/livello_3.tscn",
 	"addestramento": "res://addestramento/addestramento.tscn",
 }
 
@@ -95,9 +94,6 @@ func _on_livello_1_pressed() -> void:
 
 func _on_livello_2_pressed() -> void:
 	_avvia_livello("livello_2")
-
-func _on_livello_3_pressed() -> void:
-	_avvia_livello("livello_3")
 
 func _on_addestramento_pressed() -> void:
 	_avvia_livello("addestramento")

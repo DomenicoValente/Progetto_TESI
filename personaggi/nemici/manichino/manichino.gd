@@ -8,8 +8,6 @@ extends StaticBody2D
 signal morto
 
 @export var max_health := 150
-@export var vita_infinita := false     ## true: mostra il danno di ogni colpo ma non muore mai (livello 3)
-@export var gruppo := "enemies"        ## "player": fa da bersaglio a un boss (livello 3)
 
 var current_health: int
 var is_dead := false
@@ -19,9 +17,7 @@ var is_dead := false
 
 
 func _ready() -> void:
-	remove_from_group("enemies")   # gruppo scritto nella scena
-	add_to_group(gruppo)
-	health_bar.visible = not vita_infinita
+	add_to_group("enemies")
 	current_health = max_health
 	health_bar.max_value = max_health
 	health_bar.value = current_health
@@ -37,10 +33,7 @@ func attiva() -> void:
 func take_damage(amount: int, _da_posizione: Vector2 = Vector2.INF) -> void:
 	if is_dead:
 		return
-	if vita_infinita:
-		ScrittaVolante.mostra(self, "-%d" % amount, Color(1, 0.25, 0.2))
-	else:
-		current_health = clampi(current_health - amount, 0, max_health)
+	current_health = clampi(current_health - amount, 0, max_health)
 	health_bar.value = current_health
 	if current_health <= 0:
 		_muori()

@@ -71,7 +71,6 @@ signal morto
 @export var forza_contraccolpo := 50.0
 @export var ricarica_attacco := 0.45  ## secondi minimi tra due attacchi
 @export var velocita_animazione_attacco := 1.8  ## 1 = velocità originale; più alto = colpo più rapido
-@export var velocita_animazione_schivata := 1.0  ## 1 = velocità originale della capriola
 @export var ricarica_schivata := 1.5  ## secondi minimi tra due schivate
 @export var distanza_minima := 13.0   ## sotto questa distanza Insegui si ferma
 
@@ -128,7 +127,6 @@ signal morto
 @export var velocita_animazione_scatto := 1.0
 @export var distanza_arresto_scatto := 14.0     ## lo scatto smette di avanzare quando è così vicino
 @export var ricarica_catena_scatti := 3.0       ## secondi minimi tra due catene di scatti
-@export var scatti_per_catena := 0              ## 0 = schema a caso (2 o 3 scatti); 2 o 3 = sempre quel numero di scatti
 @export var attacco_dopo_catena := true         ## a fine catena, se è vicino, attacca subito
 @export var distanza_attacco_catena := 24.0
 
@@ -158,10 +156,6 @@ var stordito := false
 var is_dead := false
 var last_dir := "down"
 var bersaglio: Node2D = null
-var guidato := false                 ## true: lo comanda una persona (vedi guida_boss.gd), non il Behavior Tree
-var direzione_guida := Vector2.ZERO  ## se guidato: dove spinge la levetta (lunghezza da 0 a 1)
-var schivata_con_levetta := false    ## se guidato in allenamento: SCHIVA segue la levetta
-var velocita_guida := 80.0           ## se guidato: velocità di movimento (la imposta guida_boss.gd)
 
 var _verso_aggiramento := 1.0
 var _direzione_schivata := Vector2.ZERO
@@ -244,21 +238,6 @@ func esegui(azione: Azione) -> bool:
 	return true
 
 
-## Come esegui(), ma senza ricariche: non le guarda e non le fa ripartire.
-## La usa una persona che interpreta il boss (guida_boss.gd), non il Behavior Tree.
-func esegui_senza_ricarica(azione: Azione) -> bool:
-	if is_dead or occupato:
-		return false
-	var attese_prima := _attese.duplicate()
-	var serie_prima := _schivate_in_serie
-	var tempo_prima := _tempo_da_schivata
-	var partita := _inizia(azione)
-	_attese = attese_prima
-	_schivate_in_serie = serie_prima
-	_tempo_da_schivata = tempo_prima
-	return partita
-
-
 ## Fa partire un'azione a durata (la ricarica l'ha già controllata esegui)
 func _inizia(azione: Azione) -> bool:
 	match azione:
@@ -303,15 +282,12 @@ func _inizia_attacco() -> bool:
 
 
 ## SCHIVA: capriola indietro e di lato (a caso a destra o a sinistra).
-## Con schivata_con_levetta (solo boss guidato) SCHIVA va dove spinge la levetta.
 ## SCHIVA_INDIETRO: lontano dal giocatore in linea retta. Hanno la ricarica in comune.
 func _inizia_schivata(azione: Azione) -> bool:
 	var dir := Vector2.DOWN
 	if is_instance_valid(bersaglio):
 		dir = (global_position - bersaglio.global_position).normalized()
-		if azione == Azione.SCHIVA and schivata_con_levetta and direzione_guida != Vector2.ZERO:
-			dir = direzione_guida.normalized()
-		elif azione == Azione.SCHIVA and not schivata_con_levetta:
+		if azione == Azione.SCHIVA:
 			dir = dir.rotated(deg_to_rad([-60.0, 60.0].pick_random()))  # indietro e di lato
 	_direzione_schivata = dir
 	last_dir = Direzioni.da_vettore(dir)
@@ -329,7 +305,7 @@ func _inizia_schivata(azione: Azione) -> bool:
 			_attese[Azione.SCHIVA] = pausa_dopo_serie
 			_schivate_in_serie = 0
 	_attese[Azione.SCHIVA_INDIETRO] = _attese[Azione.SCHIVA]
-	anim.play("roll_" + last_dir, velocita_animazione_schivata)
+	anim.play("roll_" + last_dir)
 	return true
 
 
@@ -554,8 +530,6 @@ func _physics_process(delta: float) -> void:
 	if stordito:
 		velocity = _contraccolpo
 		_contraccolpo = _contraccolpo.move_toward(Vector2.ZERO, 200.0 * delta)
-	elif guidato and not occupato:
-		velocity = direzione_guida * velocita_guida
 	else:
 		match azione_corrente:
 			Azione.ATTENDI, Azione.ATTACCA, Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI:
@@ -940,8 +914,7 @@ func _inizia_catena_scatti() -> bool:
 		return false
 	var lato: float = [-1.0, 1.0].pick_random()
 	_scatti_catena = []
-	var schemi := SCHEMI_CATENA.filter(func(s): return scatti_per_catena == 0 or s.size() == scatti_per_catena)
-	for angolo in schemi.pick_random():
+	for angolo in SCHEMI_CATENA.pick_random():
 		_scatti_catena.append(angolo * lato)
 	azione_corrente = Azione.CATENA_SCATTI
 	occupato = true
