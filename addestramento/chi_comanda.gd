@@ -1,9 +1,11 @@
 class_name ChiComanda
 extends Node
 ## Chi usa quale dispositivo nell'addestramento: uno combatte (il giocatore), l'altro sceglie
-## le tattiche del boss. Ognuno usa un controller o la tastiera, mai lo stesso dispositivo
-## (tranne quando non c'è nessun controller: allora si fa tutto da tastiera).
-## All'inizio il primo controller va a chi combatte; si cambia nella schermata SceltaBoss.
+## le tattiche del boss.
+##   due controller  → il primo combatte, il secondo sceglie le tattiche
+##   uno o nessuno   → le tattiche si scelgono sempre da tastiera
+## Si cambia nella schermata SceltaBoss. Se un controller si collega o si scollega durante la
+## partita, i dispositivi si riassegnano da soli.
 ## Nella Mappa input ogni comando vale per tutti i dispositivi: qui i comandi del giocatore
 ## vengono limitati al suo, e all'uscita dalla scena tornano come prima.
 
@@ -47,8 +49,8 @@ func aggiorna(collegati: Array) -> void:
 	_collegati = collegati
 	var possibili := _possibili()
 	giocatore = _scelto_giocatore if _scelto_giocatore in possibili else possibili[0]
-	var altri := possibili.filter(func(d): return d != giocatore)
-	boss = _scelto_boss if _scelto_boss in altri else (altri[0] if not altri.is_empty() else TASTIERA)
+	var altri := possibili.filter(func(d): return d != giocatore) if due_controller() else [TASTIERA]
+	boss = _scelto_boss if _scelto_boss in altri else altri[0]
 	for comando in _originali:
 		_imposta(comando, _originali[comando].filter(_del_tipo_giusto).map(_solo_giocatore))
 	cambiati.emit()
@@ -82,6 +84,11 @@ func nome(dispositivo: int) -> String:
 ## false se c'è solo la tastiera: non c'è niente da scegliere
 func si_puo_cambiare() -> bool:
 	return not _collegati.is_empty()
+
+
+## Solo con due controller uno può servire per le tattiche
+func due_controller() -> bool:
+	return _collegati.size() >= 2
 
 
 func _possibili() -> Array:

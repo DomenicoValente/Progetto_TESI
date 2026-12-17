@@ -1,7 +1,7 @@
 extends Control
 ## Prima schermata dell'addestramento: chi combatte e chi sceglie le tattiche (controller o
 ## tastiera), quale boss, menu principale. Si apre all'inizio e poi, durante la partita, con
-## C (tastiera) oppure con Options del controller di chi sceglie le tattiche.
+## C (tastiera) oppure con Start / Options del controller di chi sceglie le tattiche.
 
 signal boss_scelto(id: String)
 
@@ -58,9 +58,9 @@ func _mostra_comandi() -> void:
 	combatte.text = "Combatte: " + comandi.nome(comandi.giocatore)
 	tattiche.text = "Tattiche: " + comandi.nome(comandi.boss)
 	combatte.disabled = not comandi.si_puo_cambiare()
-	tattiche.disabled = combatte.disabled
+	tattiche.disabled = not comandi.due_controller()
 	var aiuto := "Tattiche: T apre, 1-4 scelgono, C torna qui" if comandi.boss == ChiComanda.TASTIERA \
-			else "Tattiche: R2 (o T) apre, Options (o C) torna qui"
+			else "Tattiche: pad centrale (o T) apre, Start (o C) torna qui"
 	$Finestra/Pannello/Aiuto.text = aiuto if comandi.si_puo_cambiare() else "Nessun controller collegato. " + aiuto
 
 

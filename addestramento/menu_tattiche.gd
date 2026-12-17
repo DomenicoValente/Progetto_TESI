@@ -4,7 +4,7 @@ extends Control
 ## Lo schermo lo vede anche chi combatte: delle tattiche mostra solo tasto e nome, senza dire
 ## quale è attiva né cosa fa il boss (i dettagli sono in tattiche_boss.gd).
 ## Risponde a chi sceglie le tattiche (vedi chi_comanda.gd):
-##   controller → R2 apre e annulla, il tasto accanto al nome sceglie
+##   controller → il pad centrale apre e annulla, il tasto accanto al nome sceglie
 ##   tastiera   → T apre e annulla, i numeri da 1 a 4 scelgono (vale sempre)
 
 const CHIARO := Color(0.8, 0.8, 0.85)
@@ -17,7 +17,6 @@ var esecutore: EsecutoreTattiche
 var giocatore: Giocatore
 var stile: StileGiocatore
 
-var _grilletto_premuto := false
 var _in_ripresa := false
 
 @onready var finestra: CanvasLayer = $Finestra
@@ -37,11 +36,8 @@ func _input(event: InputEvent) -> void:
 		return
 	if not comandi.del_boss(event):
 		return
-	var apre: bool = event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T
-	if event is InputEventJoypadMotion and event.axis == JOY_AXIS_TRIGGER_RIGHT:
-		var premuto: bool = event.axis_value > 0.5
-		apre = premuto and not _grilletto_premuto
-		_grilletto_premuto = premuto
+	var apre: bool = (event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_T) \
+			or (event is InputEventJoypadButton and event.pressed and event.button_index in ComandiBoss.APRONO)
 	if not finestra.visible:
 		if apre and not get_tree().paused and not esecutore.boss.is_dead and not giocatore.is_dead:
 			apri()
@@ -74,6 +70,8 @@ func apri() -> void:
 	conto.visible = false
 	_aggiorna()
 	finestra.visible = true
+	if not comandi.cambiati.is_connected(_on_comandi_cambiati):
+		comandi.cambiati.connect(_on_comandi_cambiati)
 
 
 func _scegli(id: String) -> void:
@@ -94,6 +92,12 @@ func _riprendi() -> void:
 	get_tree().paused = false
 
 
+## Controller collegato o scollegato a menu aperto: cambiano i tasti mostrati
+func _on_comandi_cambiati() -> void:
+	if finestra.visible:
+		_aggiorna()
+
+
 func _aggiorna() -> void:
 	var boss := esecutore.boss
 	var id_boss := esecutore.id_boss
@@ -111,7 +115,7 @@ func _aggiorna() -> void:
 		_aggiungi_numero(voce[0], "%d%s" % [roundi(voce[1]), voce[2]])
 	_svuota(elenco)
 	var da_tastiera := comandi.boss == ChiComanda.TASTIERA
-	$Finestra/Pannello/Aiuto.text = "" if esecutore.tattica == "" else ("T" if da_tastiera else "R2") + ": continua senza cambiare"
+	$Finestra/Pannello/Aiuto.text = "" if esecutore.tattica == "" else ("T" if da_tastiera else "Pad centrale") + ": continua senza cambiare"
 	var scelte: Dictionary = TatticheBoss.BOSS[id_boss]["scelte"]
 	for tasto in scelte:
 		elenco.add_child(_icona_tasto(tasto, scelte.keys().find(tasto) + 1))
