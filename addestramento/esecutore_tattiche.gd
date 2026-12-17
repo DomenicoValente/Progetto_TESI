@@ -9,9 +9,7 @@ extends Node
 ## Chi decide chiama solo scegli(id): adesso una persona (menu_tattiche.gd), poi il TBT.
 ## Il boss usa esegui(), come con il suo Behavior Tree, quindi con le stesse regole.
 
-## emesso PRIMA di applicare la scelta: lo stato è quello visto da chi ha deciso.
-## automatica = true per la tattica predefinita, che non ha scelto nessuno
-signal scelta_fatta(id: String, automatica: bool)
+signal scelta_fatta(id: String)      ## emesso PRIMA di applicare la scelta: lo stato è quello visto da chi ha deciso
 
 const A := Nemico.Azione
 ## Azioni per spostarsi: non fanno partire la pausa tra gli attacchi e non la aspettano
@@ -60,8 +58,8 @@ func prendi(nuovo_boss: Nemico, id: String, stanza: Rect2) -> void:
 
 
 ## Nuova scelta. Vale da quando il boss finisce l'azione che sta facendo.
-func scegli(id: String, automatica := false) -> void:
-	scelta_fatta.emit(id, automatica)
+func scegli(id: String) -> void:
+	scelta_fatta.emit(id)
 	_sequenza = []
 	tattica = id
 	_pausa = 0.0

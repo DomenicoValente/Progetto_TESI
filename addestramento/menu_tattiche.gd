@@ -3,9 +3,9 @@ extends Control
 ## totale, mostra lo stato e le scelte possibili, e riparte dopo un breve conto alla rovescia.
 ## Lo schermo lo vede anche chi combatte: delle tattiche mostra solo tasto e nome, senza dire
 ## quale è attiva né cosa fa il boss (i dettagli sono in tattiche_boss.gd).
-## Risponde solo al dispositivo di chi sceglie le tattiche (vedi chi_comanda.gd):
+## Risponde a chi sceglie le tattiche (vedi chi_comanda.gd):
 ##   controller → R2 apre e annulla, il tasto accanto al nome sceglie
-##   tastiera   → T apre e annulla, i numeri da 1 a 4 scelgono
+##   tastiera   → T apre e annulla, i numeri da 1 a 4 scelgono (vale sempre)
 
 const CHIARO := Color(0.8, 0.8, 0.85)
 const ORO := Color(1, 0.84, 0.35)
@@ -43,14 +43,15 @@ func _input(event: InputEvent) -> void:
 		apre = premuto and not _grilletto_premuto
 		_grilletto_premuto = premuto
 	if not finestra.visible:
-		if apre and esecutore.tattica != "" and not get_tree().paused and not esecutore.boss.is_dead and not giocatore.is_dead:
+		if apre and not get_tree().paused and not esecutore.boss.is_dead and not giocatore.is_dead:
 			apri()
 			get_viewport().set_input_as_handled()
 		return
 	if _in_ripresa:
 		return
 	if apre:
-		_riprendi()
+		if esecutore.tattica != "":   # la prima scelta della partita è obbligatoria
+			_riprendi()
 	else:
 		var scelte: Dictionary = TatticheBoss.BOSS[esecutore.id_boss]["scelte"]
 		var tasto := ""
@@ -63,13 +64,6 @@ func _input(event: InputEvent) -> void:
 		if scelte.has(tasto):
 			_scegli(scelte[tasto]["id"])
 	get_viewport().set_input_as_handled()
-
-
-## Inizio della partita: solo il conto alla rovescia, senza menu
-func parti() -> void:
-	get_tree().paused = true
-	finestra.visible = true
-	_riprendi()
 
 
 func apri() -> void:
@@ -117,7 +111,7 @@ func _aggiorna() -> void:
 		_aggiungi_numero(voce[0], "%d%s" % [roundi(voce[1]), voce[2]])
 	_svuota(elenco)
 	var da_tastiera := comandi.boss == ChiComanda.TASTIERA
-	$Finestra/Pannello/Aiuto.text = ("T" if da_tastiera else "R2") + ": continua senza cambiare"
+	$Finestra/Pannello/Aiuto.text = "" if esecutore.tattica == "" else ("T" if da_tastiera else "R2") + ": continua senza cambiare"
 	var scelte: Dictionary = TatticheBoss.BOSS[id_boss]["scelte"]
 	for tasto in scelte:
 		elenco.add_child(_icona_tasto(tasto, scelte.keys().find(tasto) + 1))

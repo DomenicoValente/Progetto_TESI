@@ -29,9 +29,6 @@ const GIOCATORE_PASSIVO := "giocatore_passivo"     ## non attacca e non lancia d
 const GIOCATORE_AGGRESSIVO := "giocatore_aggressivo"   ## ha attaccato da poco
 const GIOCATORE_LANCIA := "giocatore_lancia"       ## ha lanciato qualcosa da poco
 
-## La tattica con cui comincia ogni partita, finché non se ne sceglie una
-const PREDEFINITA := "attacca"
-
 const BOSS := {
 	"katana": {
 		"nome": "Maestro della katana",

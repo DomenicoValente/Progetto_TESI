@@ -66,10 +66,12 @@ func cambia_boss() -> void:
 	_decidi(boss if nuovo == giocatore else giocatore, nuovo)
 
 
-## true se l'evento arriva dal dispositivo di chi sceglie le tattiche
+## true se l'evento può comandare i menu del boss: arriva dal dispositivo di chi sceglie le
+## tattiche, oppure dalla tastiera. I suoi tasti (T, C e i numeri) non servono per combattere,
+## quindi valgono sempre, anche quando le tattiche sono assegnate a un controller.
 func del_boss(evento: InputEvent) -> bool:
 	if evento is InputEventKey:
-		return boss == TASTIERA
+		return true
 	return (evento is InputEventJoypadButton or evento is InputEventJoypadMotion) and evento.device == boss
 
 
