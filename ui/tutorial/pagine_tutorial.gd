@@ -57,9 +57,9 @@ const FINESTRE := {
 	# prima volta sotto metà vita, in qualsiasi stanza
 	"cura": [
 		{
-			"titolo": "Cura",
-			"testo": "Hai perso più di metà della vita: usa una POZIONE {cura} per curarti.\n\nOgni pozione recupera metà della vita totale. Puoi usarla in qualsiasi momento, anche mentre attacchi o schivi.\n\nLe pozioni sono limitate: non sprecarle.",
-			"immagine": "",
+			"titolo": "Recuperare vita",
+			"testo": "Usa le POZIONI {cura} per curarti.\n\nOgni pozione recupera una discreta quantità di salute. Puoi usarla in qualsiasi momento, anche mentre attacchi o schivi.\n",
+			"immagine": IMMAGINI + "cura.png",
 		},
 	],
 	# stanza di riposo (prima del boss)
