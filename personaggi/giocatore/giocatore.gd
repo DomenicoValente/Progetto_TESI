@@ -105,8 +105,8 @@ var _pozioni_iniziali := 8                      ## per il letto: quante pozioni 
 const HITBOX_ARMI := {
 	"katana": {"forma": "arco", "raggio": 20.0, "movimento": 1.0},
 	"ascia": {"forma": "arco", "raggio": 26.0, "movimento": 1.0, "carica_extra": 0.07},   # carica dell'attacco caricato un po' più lunga
-	"lancia": {"forma": "rettangolo", "lunghezza": 26.0, "larghezza": 6.0, "movimento": 1.0, "frame_attivi": [1, 2],
-		"offset": {"down": Vector2(-2, 19), "up": Vector2(0, -17), "left": Vector2(-19, 4), "right": Vector2(19, 4)}},
+	"lancia": {"forma": "rettangolo", "lunghezza": 23.0, "larghezza": 6.0, "movimento": 1.0, "frame_attivi": [1, 2],
+		"offset": {"down": Vector2(-2, 17.5), "up": Vector2(0, -15.5), "left": Vector2(-17.5, 4), "right": Vector2(17.5, 4)}},
 }
 ## Archi del fendente: [angolo iniziale, angolo finale] in gradi rispetto alla direzione
 ## d'attacco. Frame 1 = parte alta del fendente, frame 2 = parte bassa.
