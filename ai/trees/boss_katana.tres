@@ -357,9 +357,45 @@ azione = 3
 custom_name = "Aggira (attacco in ricarica)"
 children = [SubResource("BTCheckVar_62"), SubResource("BTCheckVar_64"), SubResource("BTAction_65")]
 
+[sub_resource type="BBVariant" id="BBVariant_vortice_1"]
+type = 3
+saved_value = 20.0
+resource_name = "20.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_vortice_2"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_vortice_1")
+
+[sub_resource type="BBVariant" id="BBVariant_vortice_3"]
+type = 1
+saved_value = false
+resource_name = "false"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_vortice_4"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_vortice_3")
+
+[sub_resource type="BBVariant" id="BBVariant_vortice_5"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_vortice_6"]
+variable = &"puo_vortice"
+value = SubResource("BBVariant_vortice_5")
+
+[sub_resource type="BTAction" id="BTAction_vortice_7"]
+script = ExtResource("1_esegui")
+azione = 12
+
+[sub_resource type="BTSequence" id="BTSequence_vortice_8"]
+custom_name = "Vortice a contatto (fendente in ricarica)"
+children = [SubResource("BTCheckVar_vortice_2"), SubResource("BTCheckVar_vortice_4"), SubResource("BTCheckVar_vortice_6"), SubResource("BTAction_vortice_7")]
+
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_67"]
 custom_name = "CORPO A CORPO"
-children = [SubResource("BTSequence_60"), SubResource("BTSequence_66")]
+children = [SubResource("BTSequence_60"), SubResource("BTSequence_vortice_8"), SubResource("BTSequence_66")]
 
 [sub_resource type="BBVariant" id="BBVariant_68"]
 type = 3
