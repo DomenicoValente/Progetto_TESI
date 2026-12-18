@@ -1,0 +1,65 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://ui/game_over/game_over.gd" id="1_script"]
+[ext_resource type="AudioStream" uid="uid://duo0fkq3xr1vg" path="res://assets/Ninja Adventure - Asset Pack/Ninja Adventure - Asset Pack/Audio/Sounds/Menu/Move1.wav" id="2_focus"]
+
+[node name="GameOver" type="Control"]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_script")
+
+[node name="Finestra" type="CanvasLayer" parent="."]
+layer = 20
+
+[node name="Oscura" type="ColorRect" parent="Finestra"]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.6)
+
+[node name="Pannello" type="Panel" parent="Finestra"]
+offset_left = 180.0
+offset_top = 100.0
+offset_right = 460.0
+offset_bottom = 240.0
+
+[node name="Titolo" type="Label" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_top = 8.0
+offset_right = 280.0
+offset_bottom = 46.0
+theme_override_colors/font_color = Color(0.95, 0.35, 0.3, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 27
+text = "Hai perso"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Colonna" type="VBoxContainer" parent="Finestra/Pannello"]
+layout_mode = 0
+offset_left = 50.0
+offset_top = 58.0
+offset_right = 230.0
+offset_bottom = 138.0
+theme_override_constants/separation = 8
+
+[node name="Riprova" type="Button" parent="Finestra/Pannello/Colonna"]
+layout_mode = 2
+text = "Riprova"
+
+[node name="MenuPrincipale" type="Button" parent="Finestra/Pannello/Colonna"]
+layout_mode = 2
+text = "Menu principale"
+
+[node name="switch_focus" type="AudioStreamPlayer" parent="."]
+stream = ExtResource("2_focus")
+bus = &"Effetti"

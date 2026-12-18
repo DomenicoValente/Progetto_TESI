@@ -21,11 +21,11 @@ extends LivelloBase
 ## Ogni stanza ha un cancello che si apre quando i suoi nemici sono sconfitti.
 ## La vita non si ricarica da sola: ci si cura con le pozioni o col letto.
 ## La prima volta che la vita scende sotto la metà si apre la finestra sulla cura.
-## Se il giocatore muore, il tutorial ricomincia.
+## Se il giocatore muore si apre la schermata di game over (Riprova ricomincia il tutorial).
 
 const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
 const LIMITI_TELECAMERA := Rect2i(-320, 16, 1632, 880)   ## tutta la mappa, in pixel
-const ATTESA_RIPARTENZA := 1.5   ## secondi prima di ricominciare quando il giocatore muore
+const ATTESA_RIPARTENZA := 1.5   ## secondi prima del game over quando il giocatore muore
 const SOGLIA_CURA := 0.5         ## sotto questa frazione di vita si apre la finestra sulla cura
 const ATTESA_DOPO_BANDIERA := 1.5   ## secondi dopo il jingle prima di tornare al menu
 
@@ -64,7 +64,7 @@ func _ready() -> void:
 	boss.morto.connect(_on_boss_sconfitto)
 	$Bandiera.alzata.connect(_on_bandiera_alzata)
 	giocatore.vita_cambiata.connect(_on_vita_cambiata)
-	giocatore.morto.connect(ricomincia.bind(ATTESA_RIPARTENZA))
+	giocatore.morto.connect(game_over.bind(ATTESA_RIPARTENZA))
 
 	# il cancello dell'arena è aperto finché il giocatore non entra
 	cancello_arena.get_node("CollisionShape2D").disabled = true
