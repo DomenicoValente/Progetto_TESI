@@ -5,11 +5,11 @@ extends Node
 ##   <cartella>/partite/<partita>.csv → una riga per campione, più una riga con nuova_scelta = 1
 ##                                      nel momento di ogni scelta (stato visto da chi sceglie)
 ##   <cartella>/elenco_partite.csv    → una riga per partita, con l'esito
-## La cartella è fuori dal gioco: Documenti/ninja-game-dati/versione_2. Il numero cambia quando
-## cambiano le colonne o le tattiche, così partite diverse non si mescolano.
+## La cartella è fuori dal gioco: Documenti/ninja-game-dati/raccolta_1. Si cambia quando cambiano
+## le colonne, le tattiche o le regole del gioco, così partite diverse non si mescolano.
 
 const INTERVALLO := 0.1
-const CARTELLA := "ninja-game-dati/versione_2"
+const CARTELLA := "ninja-game-dati/raccolta_1"
 
 @export var attivo := true           ## false: si gioca senza registrare
 var cartella := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA)
