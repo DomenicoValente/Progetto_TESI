@@ -8,7 +8,7 @@ extends Control
 
 signal boss_scelto(id: String)
 
-const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
+const MENU_PRINCIPALE := UtilitaMenu.MENU_PRINCIPALE
 
 var comandi: ChiComanda
 var annullabile := false             ## true a partita iniziata: si può chiudere e riprenderla

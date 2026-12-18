@@ -8,12 +8,11 @@ extends LivelloBase
 ## Muri visibili in alto e ai lati; in basso c'è solo un muro invisibile.
 ## W / Esc / Options aprono il menu in game (nodo MenuInGame), che mette in pausa.
 
-const LIMITI_TELECAMERA := Rect2i(0, 0, 640, 640)   ## la stanza, in pixel: non si vede cosa c'è fuori
 const ATTESA_RIPARTENZA := 2.0   ## secondi prima di ricominciare (o del game over)
 
 
 func _ready() -> void:
-	prepara_livello(get_tree().get_first_node_in_group("enemies"), LIMITI_TELECAMERA)
+	prepara_livello(get_tree().get_first_node_in_group("enemies"), STANZA)
 	boss.morto.connect(_on_boss_sconfitto)
 	giocatore.morto.connect(game_over.bind(ATTESA_RIPARTENZA))
 

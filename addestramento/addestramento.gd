@@ -11,7 +11,6 @@ extends LivelloBase
 ## della partita si chiude e compare la schermata di fine prova (chi ha vinto, Nuova prova
 ## con lo stesso boss, Menu principale).
 
-const LIMITI_TELECAMERA := Rect2i(0, 0, 640, 640)   ## la stanza, in pixel
 const PARTENZA_BOSS := Vector2(320, 440)
 const ATTESA_FINE := 1.5            ## secondi tra la morte e la schermata di fine prova
 
@@ -49,10 +48,10 @@ func _inizia(id: String) -> void:
 	nuovo.mostra_debug = false
 	nuovo.position = PARTENZA_BOSS
 	add_child(nuovo)
-	prepara_livello(nuovo, LIMITI_TELECAMERA)
+	prepara_livello(nuovo, STANZA)
 	$BarraBoss/Nome.text = dati["nome"].to_upper()
 	barra_boss.visible = true
-	esecutore.prendi(boss, id, LIMITI_TELECAMERA)
+	esecutore.prendi(boss, id, STANZA)
 	$MenuTattiche.esecutore = esecutore
 	$StileGiocatore.osserva(boss, giocatore)
 	$MenuTattiche.stile = $StileGiocatore
@@ -70,8 +69,7 @@ func _fine_partita(id: String, esito: String) -> void:
 	_finita = true
 	$Registratore.finisci(esito)
 	await get_tree().create_timer(ATTESA_FINE).timeout
-	var fine: Control = load("res://ui/game_over/game_over.tscn").instantiate()
-	add_child(fine)
+	var fine := crea_game_over()
 	var vince_boss := esito == "vince_boss"
 	fine.apri("Vince il boss" if vince_boss else "Vince il giocatore", "Nuova prova",
 			fine.ROSSO if vince_boss else fine.ORO, _ricomincia_con.bind(id))

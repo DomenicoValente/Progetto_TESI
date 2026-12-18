@@ -20,7 +20,7 @@ const COMANDI := [
 	["Indietro (menu)", "Esc", true],
 ]
 
-const COLORE_TITOLI := Color(1, 0.84, 0.35)
+const COLORE_TITOLI := UtilitaMenu.ORO
 @export var dimensione_testo := 18   ## 9 nella schermata dei comandi (SchemaComandi)
 const COLORE_NON_ATTIVO := Color(0.6, 0.58, 0.55)
 

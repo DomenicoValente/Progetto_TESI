@@ -7,9 +7,9 @@ extends Control
 ## "Nuova prova" (stesso boss, da capo) e "Menu principale".
 
 const ROSSO := Color(0.95, 0.35, 0.3)
-const ORO := Color(1, 0.84, 0.35)
+const ORO := UtilitaMenu.ORO
 
-const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
+const MENU_PRINCIPALE := UtilitaMenu.MENU_PRINCIPALE
 
 @onready var finestra: CanvasLayer = $Finestra
 @onready var riprova: Button = $Finestra/Pannello/Colonna/Riprova

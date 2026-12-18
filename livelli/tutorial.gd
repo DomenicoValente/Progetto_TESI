@@ -23,7 +23,7 @@ extends LivelloBase
 ## La prima volta che la vita scende sotto la metà si apre la finestra sulla cura.
 ## Se il giocatore muore si apre la schermata di game over (Riprova ricomincia il tutorial).
 
-const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
+const MENU_PRINCIPALE := UtilitaMenu.MENU_PRINCIPALE
 const LIMITI_TELECAMERA := Rect2i(-320, 16, 1632, 880)   ## tutta la mappa, in pixel
 const ATTESA_RIPARTENZA := 1.5   ## secondi prima del game over quando il giocatore muore
 const SOGLIA_CURA := 0.5         ## sotto questa frazione di vita si apre la finestra sulla cura

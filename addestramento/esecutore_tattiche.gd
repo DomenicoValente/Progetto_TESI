@@ -119,8 +119,7 @@ func _reagisci(dati: Dictionary) -> bool:
 	if _vuole_schivare and boss.distanza_bersaglio() < TatticheBoss.BOSS[id_boss]["distanza_schivata"] and boss.esegui(A.SCHIVA):
 		_sequenza = dati["dopo_schivata"].duplicate()
 		return true
-	# stessa percezione del Behavior Tree: il tempo dall'ultimo colpo subito sta nel blackboard
-	if dati.get("indietreggia_se_colpito", false) and boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0) < TEMPO_COLPITO:
+	if dati.get("indietreggia_se_colpito", false) and boss.percepito(&"tempo_da_colpo", 99.0) < TEMPO_COLPITO:
 		return boss.esegui(A.INDIETREGGIA)
 	if dati["contro_lanci"].is_empty() or not boss.lancio_in_arrivo():
 		return false

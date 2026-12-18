@@ -10,7 +10,7 @@ extends Control
 ## Esc / Cerchio (B) per tornare indietro, W / Options per chiudere tutto.
 ## Il nodo lavora anche a gioco in pausa (process_mode = ALWAYS).
 
-const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
+const MENU_PRINCIPALE := UtilitaMenu.MENU_PRINCIPALE
 
 const TITOLI := {"armi": "Armi", "leggero": "Lanciabili leggeri",
 	"pesante": "Lanciabili pesanti", "opzioni": "Opzioni"}

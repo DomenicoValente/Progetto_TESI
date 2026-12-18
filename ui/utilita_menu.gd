@@ -2,6 +2,9 @@ class_name UtilitaMenu
 ## Funzioni comuni al menu principale e al menu in game: volumi e suono del focus.
 ## I bus audio ("Master", "Musica", "Effetti") sono definiti in default_bus_layout.tres.
 
+const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
+const ORO := Color(1, 0.84, 0.35)    ## colore dei titoli e dei tasti nei menu
+
 
 ## Volume di un bus, da 0 a 1 (come gli slider)
 static func volume(nome_bus: String) -> float:

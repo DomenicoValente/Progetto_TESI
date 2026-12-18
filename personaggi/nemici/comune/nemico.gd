@@ -507,6 +507,12 @@ func _aggiorna_percezione() -> void:
 		bb.set_var(AZIONI_A_DURATA[azione]["puo"], puo(azione))
 
 
+## Un valore della percezione, come lo vede il Behavior Tree (lo usano anche le tattiche
+## dell'addestramento e il registratore, così tutti vedono la stessa cosa)
+func percepito(nome: StringName, predefinito: Variant = null) -> Variant:
+	return bt_player.blackboard.get_var(nome, predefinito) if bt_player else predefinito
+
+
 ## true se un lanciabile del giocatore è vicino e vola verso il nemico
 func lancio_in_arrivo() -> bool:
 	for lanciabile in get_tree().get_nodes_in_group(Lanciabili.GRUPPO):

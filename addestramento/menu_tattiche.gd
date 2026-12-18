@@ -8,7 +8,7 @@ extends Control
 ##   tastiera   → T apre e annulla, i numeri da 1 a 4 scelgono (vale sempre)
 
 const CHIARO := Color(0.8, 0.8, 0.85)
-const ORO := Color(1, 0.84, 0.35)
+const ORO := UtilitaMenu.ORO
 const PASSI_RIPRESA := 3             ## conto alla rovescia: 3, 2, 1
 const DURATA_PASSO := 0.3            ## secondi per ogni passo
 

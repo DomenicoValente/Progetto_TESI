@@ -5,6 +5,10 @@ extends Node2D
 ## Il livello deve avere i nodi Giocatore (con Camera2D) e BarraBoss/Vita, e nel suo
 ## _ready() deve chiamare prepara_livello().
 
+## Stanza 40 x 40 tile da 16 px (livelli 1 e 2, addestramento): la telecamera non mostra cosa c'è fuori
+const STANZA := Rect2i(0, 0, 640, 640)
+const SCENA_GAME_OVER := "res://ui/game_over/game_over.tscn"
+
 ## Musica: sempre la traccia di combattimento (letta dall'autoload Musica)
 var musica_fissa := "combattimento"
 var boss: Nemico
@@ -38,9 +42,15 @@ func ricomincia(attesa: float) -> void:
 		get_tree().reload_current_scene()
 
 
+## La schermata di game over (o di fine prova), ancora chiusa
+func crea_game_over() -> Control:
+	var schermata: Control = load(SCENA_GAME_OVER).instantiate()
+	add_child(schermata)
+	return schermata
+
+
 ## Il giocatore è morto: dopo `attesa` secondi (l'animazione della morte) si apre il game over
 func game_over(attesa: float) -> void:
-	_game_over = load("res://ui/game_over/game_over.tscn").instantiate()
-	add_child(_game_over)
+	_game_over = crea_game_over()
 	await get_tree().create_timer(attesa).timeout
 	_game_over.apri()

@@ -14,7 +14,7 @@ const CARTELLA := "ninja-game-dati/raccolta_1"
 
 @export var attivo := true           ## false: si gioca senza registrare
 static var codice_giocatore := ""    ## lo sceglie la schermata SceltaBoss; resta finché il gioco è aperto
-var cartella := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA)
+var cartella := cartella_dati()
 
 var _esecutore: EsecutoreTattiche
 var _giocatore: Giocatore
@@ -33,10 +33,15 @@ var _ultime_azioni: Array[String] = ["nessuna", "nessuna"]
 var _da_azione := 99.0
 
 
+## Documenti/<CARTELLA>
+static func cartella_dati() -> String:
+	return OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA)
+
+
 ## Il codice dopo il più alto già registrato in elenco_partite.csv (G01 se non ce n'è nessuno)
 static func prossimo_codice() -> String:
 	var massimo := 0
-	var elenco := FileAccess.open(OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA).path_join("elenco_partite.csv"), FileAccess.READ)
+	var elenco := FileAccess.open(cartella_dati().path_join("elenco_partite.csv"), FileAccess.READ)
 	if elenco:
 		var intestazione := elenco.get_csv_line()
 		var colonna := intestazione.find("giocatore")
@@ -145,7 +150,7 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 	var riga := [_partita, _esecutore.id_boss, codice_giocatore, _num(_tempo), scelta, _bit(nuova),
 		_num(boss.distanza_bersaglio()), _num(_esecutore.distanza_muro()), _num(_vita_boss()), _num(_vita_giocatore()),
 		_bit(_giocatore.in_attacco), _bit(_giocatore.in_schivata), _bit(_giocatore.in_parata),
-		_bit(_giocatore.in_lancio_leggero), _num(boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0)), _bit(boss.occupato), _num(_stile.fermo_da)]
+		_bit(_giocatore.in_lancio_leggero), _num(boss.percepito(&"tempo_da_colpo", 99.0)), _bit(boss.occupato), _num(_stile.fermo_da)]
 	for valore in _stile.dati().values():
 		riga.append(_num(valore))
 	for azione in _azioni:
