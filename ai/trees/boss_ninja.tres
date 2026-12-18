@@ -332,8 +332,8 @@ value = SubResource("BBVariant_65")
 
 [sub_resource type="BBVariant" id="BBVariant_67"]
 type = 3
-saved_value = 107.0
-resource_name = "107.0"
+saved_value = 130.0
+resource_name = "130.0"
 
 [sub_resource type="BTCheckVar" id="BTCheckVar_68"]
 variable = &"dist_giocatore"
@@ -369,8 +369,8 @@ value = SubResource("BBVariant_73")
 
 [sub_resource type="BBVariant" id="BBVariant_75"]
 type = 3
-saved_value = 100.0
-resource_name = "100.0"
+saved_value = 140.0
+resource_name = "140.0"
 
 [sub_resource type="BTCheckVar" id="BTCheckVar_76"]
 variable = &"dist_giocatore"
