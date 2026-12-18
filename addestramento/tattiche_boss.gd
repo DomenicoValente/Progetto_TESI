@@ -3,7 +3,8 @@ class_name TatticheBoss
 ## et al. 2019: il designer mette in pausa, guarda lo stato e sceglie). Una tattica dura finché
 ## non se ne sceglie un'altra. Ognuna risponde a uno stile di gioco e ha lo stesso
 ## nome e lo stesso tasto per i due boss, ma un comportamento diverso: il Maestro della katana
-## combatte corpo a corpo, il Maestro Ninja a distanza.
+## preferisce il corpo a corpo, il Maestro Ninja la distanza. Ognuno però può usare tutte le
+## sue azioni, come il suo Behavior Tree: quelle dell'altro tipo stanno in fondo, come ripiego.
 ##   Contrattacca  → il giocatore spamma attacchi
 ##   Attacca       → il giocatore è passivo
 ##   Evita i colpi → il giocatore spamma lanciabili
@@ -18,6 +19,7 @@ class_name TatticheBoss
 ##   "schivata"   → probabilità di schivare un attacco da vicino (da 0 a 1)
 ##   "dopo_schivata" → azioni da fare subito dopo la schivata
 ##   "contro_lanci"  → azioni da provare quando sta arrivando un lanciabile
+##   "indietreggia_se_colpito" → appena colpito si allontana (come il BT del Maestro Ninja)
 ##   "pausa"      → secondi (minimo e massimo) tra un attacco e il successivo
 
 const A := Nemico.Azione
@@ -36,16 +38,16 @@ const BOSS := {
 		"distanza_schivata": 24.0,   # un attacco si schiva solo da più vicino di così
 		"scelte": {
 			"quadrato": {"id": "contrattacca", "nome": "Contrattacca",
-				"regole": [[A.VORTICE, 0, 80, GIOCATORE_AGGRESSIVO], [A.ATTACCA, 0, 17], [A.CATENA_SCATTI, 35, 170, GIOCATORE_AGGRESSIVO], [A.SCATTO, 25, 160, GIOCATORE_AGGRESSIVO], [A.ASSALTO, 40, 90, GIOCATORE_AGGRESSIVO]],
+				"regole": [[A.VORTICE, 0, 80, GIOCATORE_AGGRESSIVO], [A.ATTACCA, 0, 17], [A.CATENA_SCATTI, 35, 170, GIOCATORE_AGGRESSIVO], [A.SCATTO, 25, 160, GIOCATORE_AGGRESSIVO], [A.ASSALTO, 40, 90, GIOCATORE_AGGRESSIVO], [A.LANCIA, 160, 9999]],
 				"distanza": 0.0, "schivata": 0.2, "dopo_schivata": [A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.0]},
 			"triangolo": {"id": "attacca", "nome": "Attacca",
-				"regole": [[A.ATTACCA, 0, 17], [A.CATENA_SCATTI, 35, 170, GIOCATORE_PASSIVO], [A.SCATTO, 25, 160, GIOCATORE_PASSIVO], [A.VORTICE, 17, 40, GIOCATORE_PASSIVO], [A.ASSALTO, 60, 90, GIOCATORE_PASSIVO]],
+				"regole": [[A.ATTACCA, 0, 17], [A.CATENA_SCATTI, 35, 170, GIOCATORE_PASSIVO], [A.SCATTO, 25, 160, GIOCATORE_PASSIVO], [A.VORTICE, 17, 40, GIOCATORE_PASSIVO], [A.ASSALTO, 60, 90, GIOCATORE_PASSIVO], [A.LANCIA, 160, 9999]],
 				"distanza": 0.0, "schivata": 0.1, "dopo_schivata": [A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.0]},
 			"cerchio": {"id": "evita_colpi", "nome": "Evita i colpi",
-				"regole": [[A.ATTACCA, 0, 17], [A.SCATTO, 25, 170, GIOCATORE_LANCIA], [A.CATENA_SCATTI, 35, 170, GIOCATORE_LANCIA]],
+				"regole": [[A.ATTACCA, 0, 17], [A.SCATTO, 25, 170, GIOCATORE_LANCIA], [A.CATENA_SCATTI, 35, 170, GIOCATORE_LANCIA], [A.LANCIA, 160, 9999]],
 				"distanza": 0.0, "schivata": 0.8, "dopo_schivata": [A.SCATTO], "contro_lanci": [A.SCATTO, A.SCHIVA], "pausa": [0.3, 0.3]},
 			"croce": {"id": "imprevedibile", "nome": "Imprevedibile",
-				"regole": [[A.CATENA_SCATTI, 20, 170, GIOCATORE_SCOPERTO], [A.SCATTO, 20, 120, GIOCATORE_SCOPERTO], [A.ATTACCA, 0, 17]],
+				"regole": [[A.CATENA_SCATTI, 20, 170, GIOCATORE_SCOPERTO], [A.SCATTO, 20, 120, GIOCATORE_SCOPERTO], [A.ATTACCA, 0, 17], [A.LANCIA, 160, 9999]],
 				"distanza": 0.0, "schivata": 0.8, "dopo_schivata": [A.SCATTO, A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.2]},
 		},
 	},
@@ -55,17 +57,17 @@ const BOSS := {
 		"distanza_schivata": 30.0,
 		"scelte": {
 			"quadrato": {"id": "contrattacca", "nome": "Contrattacca",
-				"regole": [[A.ASSALTO, 0, 100], [A.SCHIVA, 0, 35], [A.VENTAGLIO, 20, 120], [A.LANCIA, 25, 140]],
-				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0]},
+				"regole": [[A.ASSALTO, 0, 100], [A.SCHIVA, 0, 35], [A.VENTAGLIO, 20, 120], [A.LANCIA, 25, 140], [A.ATTACCA, 0, 17]],
+				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true},
 			"triangolo": {"id": "attacca", "nome": "Attacca",
-				"regole": [[A.RAFFICA_KUNAI, 35, 140, GIOCATORE_PASSIVO], [A.KUNAI_ESPLOSIVO, 40, 120, GIOCATORE_PASSIVO], [A.ASSALTO, 40, 90, GIOCATORE_PASSIVO], [A.VENTAGLIO, 40, 110], [A.LANCIA, 40, 140]],
-				"distanza": 75.0, "schivata": 0.3, "dopo_schivata": [A.LANCIA], "contro_lanci": [], "pausa": [0.0, 0.0]},
+				"regole": [[A.RAFFICA_KUNAI, 35, 140, GIOCATORE_PASSIVO], [A.KUNAI_ESPLOSIVO, 40, 120, GIOCATORE_PASSIVO], [A.ASSALTO, 40, 90, GIOCATORE_PASSIVO], [A.VENTAGLIO, 40, 110], [A.LANCIA, 40, 140], [A.ATTACCA, 0, 17]],
+				"distanza": 0.0, "schivata": 0.3, "dopo_schivata": [A.LANCIA], "contro_lanci": [], "pausa": [0.0, 0.0]},
 			"cerchio": {"id": "evita_colpi", "nome": "Evita i colpi",
-				"regole": [[A.RAFFICA_KUNAI, 35, 150, GIOCATORE_LANCIA], [A.VENTAGLIO, 35, 130], [A.LANCIA, 35, 150]],
-				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.LANCIA], "contro_lanci": [A.SCHIVA, A.LANCIA, A.VENTAGLIO], "pausa": [0.0, 0.0]},
+				"regole": [[A.RAFFICA_KUNAI, 35, 150, GIOCATORE_LANCIA], [A.VENTAGLIO, 35, 130], [A.LANCIA, 35, 150], [A.ATTACCA, 0, 17]],
+				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.LANCIA], "contro_lanci": [A.SCHIVA, A.LANCIA, A.VENTAGLIO], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true},
 			"croce": {"id": "imprevedibile", "nome": "Imprevedibile",
-				"regole": [[A.RAFFICA_KUNAI, 30, 140, GIOCATORE_SCOPERTO], [A.VENTAGLIO, 30, 110, GIOCATORE_SCOPERTO], [A.KUNAI_ESPLOSIVO, 45, 115, GIOCATORE_SCOPERTO], [A.LANCIA, 30, 140]],
-				"distanza": 55.0, "schivata": 0.5, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0]},
+				"regole": [[A.RAFFICA_KUNAI, 30, 140, GIOCATORE_SCOPERTO], [A.VENTAGLIO, 30, 110, GIOCATORE_SCOPERTO], [A.KUNAI_ESPLOSIVO, 45, 115, GIOCATORE_SCOPERTO], [A.LANCIA, 30, 140], [A.ATTACCA, 0, 17]],
+				"distanza": 55.0, "schivata": 0.5, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true},
 		},
 	},
 }

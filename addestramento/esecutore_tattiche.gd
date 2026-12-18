@@ -3,7 +3,8 @@ extends Node
 ## Porta a termine la tattica data a un boss. È il piccolo "albero" intorno
 ## alla scelta da imparare, e non cambia tra persona e TBT. Quando il boss è libero prova, in ordine:
 ##   1. risposta dopo una schivata, se ce n'è una in corso → azione successiva
-##   2. reazioni  → schiva un attacco da vicino; risponde a un lanciabile in arrivo
+##   2. reazioni  → schiva un attacco da vicino; indietreggia appena colpito (se la tattica lo prevede);
+##                  risponde a un lanciabile in arrivo
 ##   3. tattica   → la prima regola possibile (non durante la pausa tra due attacchi)
 ##   4. movimento → tiene la distanza voluta dalla tattica
 ## Chi decide chiama solo scegli(id): adesso una persona (menu_tattiche.gd), poi il TBT.
@@ -15,13 +16,13 @@ const A := Nemico.Azione
 ## Azioni per spostarsi: non fanno partire la pausa tra gli attacchi e non la aspettano
 const SPOSTAMENTI := [A.SCHIVA, A.SCATTO, A.CATENA_SCATTI]
 const PORTATA_ATTACCO := 22.0        ## dopo una schivata attacca solo se il giocatore è così vicino
-const RAGGIO_LANCI := 60.0           ## un lanciabile "sta arrivando" da più vicino di così
 const TEMPO_SCOPERTO := 0.5          ## secondi dopo una schivata o una parata in cui il giocatore è scoperto
 const TEMPO_PASSIVO := 1.5           ## secondi senza attacchi né lanci per la condizione GIOCATORE_PASSIVO
 const TEMPO_AGGRESSIVO := 2.0        ## secondi dall'ultimo attacco per la condizione GIOCATORE_AGGRESSIVO
 const TEMPO_LANCIO := 3.0            ## secondi dall'ultimo lancio per la condizione GIOCATORE_LANCIA
 const TOLLERANZA := 12.0             ## pixel di scarto ammessi dalla distanza da tenere
 const DISTANZA_ADDOSSO := 20.0       ## con distanza 0: più vicino di così gira intorno invece di inseguire
+const TEMPO_COLPITO := 0.4           ## secondi dopo un colpo subito in cui indietreggia (come nel BT del Maestro Ninja)
 
 var boss: Nemico
 var id_boss := ""                    ## "katana" o "ninja" (chiavi di TatticheBoss.BOSS)
@@ -118,21 +119,13 @@ func _reagisci(dati: Dictionary) -> bool:
 	if _vuole_schivare and boss.distanza_bersaglio() < TatticheBoss.BOSS[id_boss]["distanza_schivata"] and boss.esegui(A.SCHIVA):
 		_sequenza = dati["dopo_schivata"].duplicate()
 		return true
-	if dati["contro_lanci"].is_empty() or not lancio_in_arrivo():
+	# stessa percezione del Behavior Tree: il tempo dall'ultimo colpo subito sta nel blackboard
+	if dati.get("indietreggia_se_colpito", false) and boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0) < TEMPO_COLPITO:
+		return boss.esegui(A.INDIETREGGIA)
+	if dati["contro_lanci"].is_empty() or not boss.lancio_in_arrivo():
 		return false
 	for azione in dati["contro_lanci"]:
 		if boss.esegui(azione):
-			return true
-	return false
-
-
-## true se un lanciabile del giocatore è vicino e vola verso il boss
-func lancio_in_arrivo() -> bool:
-	for lanciabile in get_tree().get_nodes_in_group(Lanciabili.GRUPPO):
-		if lanciabile.get("gruppo_bersaglio") != "enemies":
-			continue
-		var verso: Vector2 = boss.global_position - lanciabile.global_position
-		if verso.length() < RAGGIO_LANCI and verso.normalized().dot(lanciabile.direzione) > 0.8:
 			return true
 	return false
 

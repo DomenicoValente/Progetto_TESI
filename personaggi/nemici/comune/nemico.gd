@@ -45,6 +45,8 @@ const AZIONI_A_DURATA := {
 }
 ## attacchi rossi: con attacchi_rossi_inarrestabili li fermano solo parata, bombe e triboli
 const ATTACCHI_ROSSI := [Azione.ASSALTO, Azione.VORTICE]
+## un lanciabile del giocatore "sta arrivando" se è più vicino di così e vola verso il nemico
+const RAGGIO_LANCI := 60.0
 ## Schemi della CATENA DI SCATTI: angolo di ogni capriola rispetto alla direzione del giocatore
 ## (0 = dritto verso di lui). Il lato (destra/sinistra) è scelto a caso per tutta la catena.
 const SCHEMI_CATENA := [
@@ -500,8 +502,20 @@ func _aggiorna_percezione() -> void:
 	bb.set_var(&"hp_self", float(current_health) / max_health)
 	bb.set_var(&"tempo_da_colpo", _tempo_da_colpo)
 	bb.set_var(&"giocatore_attacca", is_instance_valid(bersaglio) and bersaglio.get("in_attacco") == true)
+	bb.set_var(&"lancio_in_arrivo", lancio_in_arrivo())
 	for azione in AZIONI_A_DURATA:
 		bb.set_var(AZIONI_A_DURATA[azione]["puo"], puo(azione))
+
+
+## true se un lanciabile del giocatore è vicino e vola verso il nemico
+func lancio_in_arrivo() -> bool:
+	for lanciabile in get_tree().get_nodes_in_group(Lanciabili.GRUPPO):
+		if lanciabile.get("gruppo_bersaglio") != "enemies":
+			continue
+		var verso: Vector2 = global_position - lanciabile.global_position
+		if verso.length() < RAGGIO_LANCI and verso.normalized().dot(lanciabile.direzione) > 0.8:
+			return true
+	return false
 
 
 # =====================================================================
