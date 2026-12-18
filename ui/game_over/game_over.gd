@@ -3,12 +3,18 @@ extends Control
 ## (la apre LivelloBase.game_over). Mette in pausa il gioco e propone:
 ##   Riprova          → ricomincia il livello (o il tutorial) da capo
 ##   Menu principale  → torna al titolo
-## Nell'addestramento non c'è: lì la partita ricomincia da sola.
+## Nell'addestramento la stessa schermata fa da "fine prova": titolo con chi ha vinto,
+## "Nuova prova" (stesso boss, da capo) e "Menu principale".
+
+const ROSSO := Color(0.95, 0.35, 0.3)
+const ORO := Color(1, 0.84, 0.35)
 
 const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
 
 @onready var finestra: CanvasLayer = $Finestra
 @onready var riprova: Button = $Finestra/Pannello/Colonna/Riprova
+@onready var titolo: Label = $Finestra/Pannello/Titolo
+var _al_riprova := Callable()   ## cosa fa Riprova; vuoto = ricomincia la scena attuale
 
 
 func _ready() -> void:
@@ -19,7 +25,12 @@ func _ready() -> void:
 	UtilitaMenu.collega_suono_focus(self, $switch_focus)
 
 
-func apri() -> void:
+## Senza argomenti è il game over. `al_riprova` sostituisce il riavvio della scena.
+func apri(testo_titolo := "Hai perso", testo_riprova := "Riprova", colore := ROSSO, al_riprova := Callable()) -> void:
+	titolo.text = testo_titolo
+	titolo.add_theme_color_override("font_color", colore)
+	riprova.text = testo_riprova
+	_al_riprova = al_riprova
 	finestra.visible = true
 	get_tree().paused = true
 	Musica.attenua("menu", true)
@@ -34,7 +45,9 @@ func aperto() -> bool:
 func _esci(scena: String) -> void:
 	get_tree().paused = false
 	Musica.attenua("menu", false)
-	if scena == "":
+	if scena == "" and _al_riprova.is_valid():
+		_al_riprova.call()
+	elif scena == "":
 		get_tree().reload_current_scene()
 	else:
 		get_tree().change_scene_to_file(scena)

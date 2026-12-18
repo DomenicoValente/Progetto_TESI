@@ -26,15 +26,15 @@ grow_vertical = 2
 color = Color(0, 0, 0, 0.6)
 
 [node name="Pannello" type="Panel" parent="Finestra"]
-offset_left = 180.0
+offset_left = 160.0
 offset_top = 100.0
-offset_right = 460.0
+offset_right = 480.0
 offset_bottom = 240.0
 
 [node name="Titolo" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_top = 8.0
-offset_right = 280.0
+offset_right = 320.0
 offset_bottom = 46.0
 theme_override_colors/font_color = Color(0.95, 0.35, 0.3, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
@@ -46,9 +46,9 @@ vertical_alignment = 1
 
 [node name="Colonna" type="VBoxContainer" parent="Finestra/Pannello"]
 layout_mode = 0
-offset_left = 50.0
+offset_left = 70.0
 offset_top = 58.0
-offset_right = 230.0
+offset_right = 250.0
 offset_bottom = 138.0
 theme_override_constants/separation = 8
 

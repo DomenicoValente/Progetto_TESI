@@ -7,12 +7,13 @@ extends LivelloBase
 ##   EsecutoreTattiche  → fa eseguire la scelta al boss
 ##   StileGiocatore     → conta cosa ha fatto il giocatore negli ultimi 10 secondi
 ##   Registratore       → scrive i dati da cui si impara
-## Ogni partita comincia con la scelta della prima tattica; quando uno dei due muore si
-## ricomincia con lo stesso boss.
+## Ogni partita comincia con la scelta della prima tattica. Quando uno dei due muore il file
+## della partita si chiude e compare la schermata di fine prova (chi ha vinto, Nuova prova
+## con lo stesso boss, Menu principale).
 
 const LIMITI_TELECAMERA := Rect2i(0, 0, 640, 640)   ## la stanza, in pixel
 const PARTENZA_BOSS := Vector2(320, 440)
-const ATTESA_RIPARTENZA := 2.0       ## secondi prima di ricominciare
+const ATTESA_FINE := 1.5            ## secondi tra la morte e la schermata di fine prova
 
 static var _prossimo_boss := ""      ## boss della partita che ricomincia ("" = si sceglie)
 
@@ -68,5 +69,9 @@ func _fine_partita(id: String, esito: String) -> void:
 		return   # sono morti tutti e due insieme
 	_finita = true
 	$Registratore.finisci(esito)
-	await get_tree().create_timer(ATTESA_RIPARTENZA).timeout
-	_ricomincia_con(id)
+	await get_tree().create_timer(ATTESA_FINE).timeout
+	var fine: Control = load("res://ui/game_over/game_over.tscn").instantiate()
+	add_child(fine)
+	var vince_boss := esito == "vince_boss"
+	fine.apri("Vince il boss" if vince_boss else "Vince il giocatore", "Nuova prova",
+			fine.ROSSO if vince_boss else fine.ORO, _ricomincia_con.bind(id))
