@@ -14,7 +14,7 @@ class_name Nemico
 ##
 ## Questo script è il "CORPO" del nemico: sa ESEGUIRE le azioni, ma non decide
 ## quale eseguire. A decidere è il Behavior Tree (nodo BTPlayer), oppure,
-## per i test, i tasti numerici (vedi controllo_manuale).
+## per le prove, i tasti numerici (vedi controllo_manuale, spento di base).
 ##
 ## Due tipi di azione:
 ##  - CONTINUE (Attendi, Insegui, Indietreggia, Aggira): restano attive finché
@@ -145,7 +145,7 @@ signal morto
 @export var attivo_all_inizio := true  ## false: il Behavior Tree parte solo quando si chiama attiva()
 
 @export_group("Debug")
-@export var controllo_manuale := true  ## tasti 1-9 e 0. Disattivalo quando usi il BT
+@export var controllo_manuale := false  ## tasti 1-9 e 0 per comandare il nemico a mano (solo per le prove)
 @export var mostra_debug := false   ## scritta sopra la testa: azione, vita e distanza
 
 var current_health: int
