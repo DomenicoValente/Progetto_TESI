@@ -475,7 +475,17 @@ func _muori() -> void:
 	if bt:
 		bt.set("active", false)
 	anim.play("dead")
+	dissolvi(self)
 	morto.emit()
+
+
+## Dopo la morte il corpo resta a terra per `attesa` secondi, poi svanisce.
+## Il nodo non viene eliminato (lo leggono ancora livello e registratore): diventa solo invisibile.
+static func dissolvi(corpo: CanvasItem, attesa := 0.8, durata := 0.7) -> void:
+	var t := corpo.create_tween()
+	t.tween_interval(attesa)
+	t.tween_property(corpo, "modulate:a", 0.0, durata)
+	t.tween_callback(corpo.hide)
 
 
 # =====================================================================
