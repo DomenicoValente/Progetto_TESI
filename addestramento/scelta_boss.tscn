@@ -27,9 +27,9 @@ color = Color(0, 0, 0, 0.55)
 
 [node name="Pannello" type="Panel" parent="Finestra"]
 offset_left = 110.0
-offset_top = 30.0
+offset_top = 12.0
 offset_right = 530.0
-offset_bottom = 332.0
+offset_bottom = 348.0
 
 [node name="Titolo" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
@@ -49,7 +49,7 @@ layout_mode = 0
 offset_left = 70.0
 offset_top = 46.0
 offset_right = 350.0
-offset_bottom = 246.0
+offset_bottom = 280.0
 theme_override_constants/separation = 8
 
 [node name="Combatte" type="Button" parent="Finestra/Pannello/Colonna"]
@@ -59,6 +59,21 @@ text = "Combatte"
 [node name="Tattiche" type="Button" parent="Finestra/Pannello/Colonna"]
 layout_mode = 2
 text = "Tattiche"
+
+[node name="Codice" type="HBoxContainer" parent="Finestra/Pannello/Colonna"]
+layout_mode = 2
+alignment = 1
+theme_override_constants/separation = 8
+
+[node name="Etichetta" type="Label" parent="Finestra/Pannello/Colonna/Codice"]
+layout_mode = 2
+text = "Codice giocatore:"
+
+[node name="Campo" type="LineEdit" parent="Finestra/Pannello/Colonna/Codice"]
+custom_minimum_size = Vector2(70, 0)
+layout_mode = 2
+max_length = 4
+alignment = 1
 
 [node name="Spazio2" type="Control" parent="Finestra/Pannello/Colonna"]
 custom_minimum_size = Vector2(0, 2)
@@ -83,9 +98,9 @@ text = "Menu principale"
 [node name="Aiuto" type="Label" parent="Finestra/Pannello"]
 layout_mode = 0
 offset_left = 10.0
-offset_top = 272.0
+offset_top = 308.0
 offset_right = 410.0
-offset_bottom = 290.0
+offset_bottom = 326.0
 theme_override_font_sizes/font_size = 9
 text = "Aiuto"
 horizontal_alignment = 1

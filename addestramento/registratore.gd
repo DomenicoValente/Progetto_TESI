@@ -5,6 +5,7 @@ extends Node
 ##   <cartella>/partite/<partita>.csv → una riga per campione, più una riga con nuova_scelta = 1
 ##                                      nel momento di ogni scelta (stato visto da chi sceglie)
 ##   <cartella>/elenco_partite.csv    → una riga per partita, con l'esito
+## In entrambi c'è il codice anonimo del giocatore (G01, G02…), per collegare le partite al questionario.
 ## La cartella è fuori dal gioco: Documenti/ninja-game-dati/raccolta_1. Si cambia quando cambiano
 ## le colonne, le tattiche o le regole del gioco, così partite diverse non si mescolano.
 
@@ -12,6 +13,7 @@ const INTERVALLO := 0.1
 const CARTELLA := "ninja-game-dati/raccolta_1"
 
 @export var attivo := true           ## false: si gioca senza registrare
+static var codice_giocatore := ""    ## lo sceglie la schermata SceltaBoss; resta finché il gioco è aperto
 var cartella := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA)
 
 var _esecutore: EsecutoreTattiche
@@ -29,6 +31,24 @@ var _scelte: Array[String] = ["nessuna", "nessuna"]    ## [precedente, penultima
 var _da_scelta := 0.0
 var _ultime_azioni: Array[String] = ["nessuna", "nessuna"]
 var _da_azione := 99.0
+
+
+## Il codice dopo il più alto già registrato in elenco_partite.csv (G01 se non ce n'è nessuno)
+static func prossimo_codice() -> String:
+	var massimo := 0
+	var elenco := FileAccess.open(OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS).path_join(CARTELLA).path_join("elenco_partite.csv"), FileAccess.READ)
+	if elenco:
+		var intestazione := elenco.get_csv_line()
+		var colonna := intestazione.find("giocatore")
+		while colonna >= 0 and not elenco.eof_reached():
+			var riga := elenco.get_csv_line()
+			if riga.size() > colonna and codice_valido(riga[colonna]):
+				massimo = maxi(massimo, riga[colonna].substr(1).to_int())
+	return "G%02d" % (massimo + 1)
+
+
+static func codice_valido(codice: String) -> bool:
+	return codice.length() >= 3 and codice.begins_with("G") and codice.substr(1).is_valid_int()
 
 
 func _ready() -> void:
@@ -61,8 +81,8 @@ func finisci(esito: String) -> void:
 		return
 	elenco.seek_end()
 	if nuovo:
-		elenco.store_csv_line(["partita", "boss", "durata", "esito", "scelte", "vita_boss", "vita_giocatore"])
-	elenco.store_csv_line([_partita, _esecutore.id_boss, _num(_tempo), esito, str(_numero_scelte), _num(_vita_boss()), _num(_vita_giocatore())])
+		elenco.store_csv_line(["partita", "boss", "giocatore", "durata", "esito", "scelte", "vita_boss", "vita_giocatore"])
+	elenco.store_csv_line([_partita, _esecutore.id_boss, codice_giocatore, _num(_tempo), esito, str(_numero_scelte), _num(_vita_boss()), _num(_vita_giocatore())])
 
 
 func _exit_tree() -> void:
@@ -102,7 +122,7 @@ func _apri() -> bool:
 	if _file == null:
 		push_error("Addestramento: non riesco a scrivere in " + cartella)
 		return false
-	var colonne := ["partita", "boss", "tempo", "scelta", "nuova_scelta", "dist_giocatore", "dist_muro",
+	var colonne := ["partita", "boss", "giocatore", "tempo", "scelta", "nuova_scelta", "dist_giocatore", "dist_muro",
 		"vita_boss", "vita_giocatore", "giocatore_attacca", "giocatore_schiva", "giocatore_para",
 		"giocatore_lancia", "tempo_da_colpo", "boss_occupato", "giocatore_fermo_da"]
 	# ultimi 10 secondi (vedi stile_giocatore.gd)
@@ -122,7 +142,7 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 		_scelte = [_in_corso, _scelte[0]]
 		_in_corso = scelta
 	var boss := _esecutore.boss
-	var riga := [_partita, _esecutore.id_boss, _num(_tempo), scelta, _bit(nuova),
+	var riga := [_partita, _esecutore.id_boss, codice_giocatore, _num(_tempo), scelta, _bit(nuova),
 		_num(boss.distanza_bersaglio()), _num(_esecutore.distanza_muro()), _num(_vita_boss()), _num(_vita_giocatore()),
 		_bit(_giocatore.in_attacco), _bit(_giocatore.in_schivata), _bit(_giocatore.in_parata),
 		_bit(_giocatore.in_lancio_leggero), _num(boss.bt_player.blackboard.get_var(&"tempo_da_colpo", 99.0)), _bit(boss.occupato), _num(_stile.fermo_da)]
