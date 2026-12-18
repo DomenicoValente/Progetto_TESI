@@ -188,16 +188,6 @@ children = [SubResource("BTCheckVar_23"), SubResource("BTCheckVar_25"), SubResou
 custom_name = "CORPO A CORPO"
 children = [SubResource("BTSequence_21"), SubResource("BTSequence_27")]
 
-[sub_resource type="BBVariant" id="BBVariant_29"]
-type = 3
-saved_value = 0.5
-resource_name = "0.5"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_30"]
-variable = &"hp_self"
-check_type = 2
-value = SubResource("BBVariant_29")
-
 [sub_resource type="BBVariant" id="BBVariant_31"]
 type = 3
 saved_value = 35.0
@@ -232,8 +222,18 @@ script = ExtResource("1_esegui")
 azione = 10
 
 [sub_resource type="BTSequence" id="BTSequence_38"]
-custom_name = "Raffica di kunai"
+custom_name = "RAFFICA DI KUNAI (con qualsiasi vita)"
 children = [SubResource("BTCheckVar_32"), SubResource("BTCheckVar_34"), SubResource("BTCheckVar_36"), SubResource("BTAction_37")]
+
+[sub_resource type="BBVariant" id="BBVariant_29"]
+type = 3
+saved_value = 0.5
+resource_name = "0.5"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_30"]
+variable = &"hp_self"
+check_type = 2
+value = SubResource("BBVariant_29")
 
 [sub_resource type="BBVariant" id="BBVariant_39"]
 type = 3
@@ -274,7 +274,7 @@ children = [SubResource("BTCheckVar_40"), SubResource("BTCheckVar_42"), SubResou
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_47"]
 custom_name = "Attacchi speciali della fase 2"
-children = [SubResource("BTSequence_38"), SubResource("BTSequence_46")]
+children = [SubResource("BTSequence_46")]
 
 [sub_resource type="BTSequence" id="BTSequence_48"]
 custom_name = "FASE 2: vita sotto il 50%"
@@ -456,7 +456,7 @@ script = ExtResource("1_esegui")
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_88"]
 custom_name = "Boss: scegli comportamento (priorità dall'alto)"
-children = [SubResource("BTComment_82"), SubResource("BTDynamicSelector_15"), SubResource("BTDynamicSelector_28"), SubResource("BTSequence_48"), SubResource("BTDynamicSelector_81"), SubResource("BTSequence_86"), SubResource("BTAction_87")]
+children = [SubResource("BTComment_82"), SubResource("BTDynamicSelector_15"), SubResource("BTDynamicSelector_28"), SubResource("BTSequence_38"), SubResource("BTSequence_48"), SubResource("BTDynamicSelector_81"), SubResource("BTSequence_86"), SubResource("BTAction_87")]
 
 [resource]
 description = "Boss ninja (tutorial): albero esteso e aggressivo, con tutte le azioni del nemico e una seconda fase sotto il 50% di vita."
