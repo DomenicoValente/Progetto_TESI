@@ -7,7 +7,7 @@ class_name HitboxVisibile
 ##     se la sua hitbox è spenta (collision_layer = 0, es. durante la schivata) non si vede
 ## Per nasconderle tutte basta mettere ATTIVE = false qui sotto.
 
-const ATTIVE := true
+const ATTIVE := false
 
 @export var colore := Color(1.0, 0.15, 0.15, 0.45)
 @export var mostra_spenta := false   ## mostra il contorno anche quando la hitbox è spenta

@@ -146,7 +146,7 @@ signal morto
 
 @export_group("Debug")
 @export var controllo_manuale := true  ## tasti 1-9 e 0. Disattivalo quando usi il BT
-@export var mostra_debug := true
+@export var mostra_debug := false   ## scritta sopra la testa: azione, vita e distanza
 
 var current_health: int
 var azione_corrente: Azione = Azione.ATTENDI
