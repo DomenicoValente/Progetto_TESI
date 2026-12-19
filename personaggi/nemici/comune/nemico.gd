@@ -121,6 +121,11 @@ signal morto
 @export var finestra_serie_schivate := 1.5    ## una schivata entro questi secondi dalla ricarica della precedente è "in serie"
 @export var sempre_addosso := false           ## true: mai fermo in ATTENDI. Finita un'azione (o il barcollamento
 											  ## di un colpo subito) riprende subito a inseguire
+@export var colpi_per_resistenza := 0         ## 0 = spenta. Es. 3: dopo 3 colpi in `finestra_colpi` secondi
+											  ## smette di barcollare e per `durata_resistenza` i colpi
+											  ## (anche dei lanciabili) non lo interrompono: punisce lo spam
+@export var finestra_colpi := 1.5
+@export var durata_resistenza := 0.5
 @export_group("")
 
 @export_group("Scatto in avanti")
@@ -182,6 +187,8 @@ var _giro_vortice := -1          ## giro completo in corso (un colpo per giro)
 var _colpi_messi := 0            ## colpi del vortice andati a segno
 var _forma_attacco: Shape2D      ## forma normale della hitbox (il vortice la sostituisce con un cerchio)
 var _tempo_parato := 0.0
+var _colpi_recenti: Array[float] = []   ## da quanti secondi è arrivato ogni colpo recente (resistenza ai colpi)
+var _resistenza := 0.0                  ## secondi di resistenza ai colpi rimasti
 
 ## posizione della hitbox d'attacco rispetto al centro, per direzione
 const OFFSET_HITBOX := {
@@ -446,6 +453,8 @@ func take_damage(amount: int, _da_posizione: Vector2 = Vector2.INF) -> void:
 		return
 	if azione_corrente == Azione.VORTICE and _fase_vortice == "rotazione":
 		return   # mentre gira incassa i colpi senza fermarsi: va parato o schivato
+	if _resiste_al_colpo():
+		return
 	# il colpo interrompe qualsiasi azione, anche un attacco già iniziato
 	hitbox_shape.set_deferred("disabled", true)
 	_interrompi_attacco_rosso()
@@ -459,6 +468,30 @@ func take_damage(amount: int, _da_posizione: Vector2 = Vector2.INF) -> void:
 	if is_instance_valid(bersaglio):
 		_contraccolpo = (global_position - bersaglio.global_position).normalized() * forza_contraccolpo
 	anim.play("hit_" + last_dir)
+
+
+## Resistenza ai colpi: troppi colpi in poco tempo → smette di barcollare e per un attimo
+## incassa senza interrompersi, così può rispondere. Il lampo bianco lo segnala.
+func _resiste_al_colpo() -> bool:
+	if colpi_per_resistenza <= 0:
+		return false
+	if _resistenza > 0.0:
+		_lampeggia()
+		return true
+	_colpi_recenti = _colpi_recenti.filter(func(t): return t <= finestra_colpi)
+	_colpi_recenti.append(0.0)
+	if _colpi_recenti.size() < colpi_per_resistenza:
+		return false
+	_colpi_recenti.clear()
+	_resistenza = durata_resistenza
+	_lampeggia()
+	if stordito and not _parato:   # esce subito dal barcollamento del colpo precedente
+		stordito = false
+		occupato = false
+		_contraccolpo = Vector2.ZERO
+		azione_corrente = Azione.INSEGUI if sempre_addosso else Azione.ATTENDI
+		anim.play("idle_" + last_dir)
+	return true
 
 
 func _muori() -> void:
@@ -534,6 +567,9 @@ func _physics_process(delta: float) -> void:
 		_attese[azione] = maxf(0.0, _attese[azione] - delta)
 	_tempo_da_schivata += delta
 	_tempo_da_colpo = minf(_tempo_da_colpo + delta, 99.0)
+	_resistenza = maxf(0.0, _resistenza - delta)
+	for i in _colpi_recenti.size():
+		_colpi_recenti[i] += delta
 	if not is_instance_valid(bersaglio):
 		bersaglio = get_tree().get_first_node_in_group("player") as Node2D
 	_aggiorna_percezione()

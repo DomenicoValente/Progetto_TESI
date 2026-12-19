@@ -777,7 +777,7 @@ max_health = 300
 danno_attacco = 14
 velocita_inseguimento = 42.0
 movimento_in_attacco = 1.0
-ricarica_attacco = 0.4
+ricarica_attacco = 0.25
 ricarica_schivata = 1.2
 ricarica_lancio = 2.0
 ricarica_ventaglio = 3.5
@@ -787,6 +787,7 @@ ricarica_assalto = 4.0
 danno_assalto = 18
 attivo_all_inizio = false
 controllo_manuale = false
+colpi_per_resistenza = 3
 
 [node name="Bagliore" type="Sprite2D" parent="."]
 visible = false
