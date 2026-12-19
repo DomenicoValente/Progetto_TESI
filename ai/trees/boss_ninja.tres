@@ -103,24 +103,6 @@ azione = 5
 custom_name = "Schiva (il giocatore attacca da vicino)"
 children = [SubResource("BTCheckVar_2"), SubResource("BTCheckVar_4"), SubResource("BTCheckVar_6"), SubResource("BTAction_7")]
 
-[sub_resource type="BBVariant" id="BBVariant_9"]
-type = 3
-saved_value = 0.4
-resource_name = "0.4"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_10"]
-variable = &"tempo_da_colpo"
-check_type = 1
-value = SubResource("BBVariant_9")
-
-[sub_resource type="BTAction" id="BTAction_13"]
-script = ExtResource("1_esegui")
-azione = 2
-
-[sub_resource type="BTSequence" id="BTSequence_14"]
-custom_name = "Indietreggia (appena colpito)"
-children = [SubResource("BTCheckVar_10"), SubResource("BTAction_13")]
-
 [sub_resource type="BBVariant" id="BBVariant_lancio_1"]
 type = 1
 saved_value = true
@@ -147,9 +129,107 @@ azione = 5
 custom_name = "Schiva (arriva un lanciabile)"
 children = [SubResource("BTCheckVar_lancio_2"), SubResource("BTCheckVar_lancio_4"), SubResource("BTAction_lancio_5")]
 
+[sub_resource type="BBVariant" id="BBVariant_9"]
+type = 3
+saved_value = 0.4
+resource_name = "0.4"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_10"]
+variable = &"tempo_da_colpo"
+check_type = 1
+value = SubResource("BBVariant_9")
+
+[sub_resource type="BTAction" id="BTAction_13"]
+script = ExtResource("1_esegui")
+azione = 2
+
+[sub_resource type="BTSequence" id="BTSequence_14"]
+custom_name = "Indietreggia (appena colpito)"
+children = [SubResource("BTCheckVar_10"), SubResource("BTAction_13")]
+
+[sub_resource type="BBVariant" id="BBVariant_spam_1"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_2"]
+variable = &"giocatore_attacca"
+value = SubResource("BBVariant_spam_1")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_3"]
+type = 3
+saved_value = 30.0
+resource_name = "30.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_4"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_spam_3")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_5"]
+type = 1
+saved_value = false
+resource_name = "false"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_6"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_spam_5")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_7"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_8"]
+variable = &"puo_assalto"
+value = SubResource("BBVariant_spam_7")
+
+[sub_resource type="BTAction" id="BTAction_spam_9"]
+script = ExtResource("1_esegui")
+azione = 8
+
+[sub_resource type="BTSequence" id="BTSequence_spam_10"]
+custom_name = "Assalto (punisce lo spam)"
+children = [SubResource("BTCheckVar_spam_8"), SubResource("BTAction_spam_9")]
+
+[sub_resource type="BBVariant" id="BBVariant_spam_11"]
+type = 3
+saved_value = 22.0
+resource_name = "22.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_12"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_spam_11")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_13"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_14"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_spam_13")
+
+[sub_resource type="BTAction" id="BTAction_spam_15"]
+script = ExtResource("1_esegui")
+azione = 4
+
+[sub_resource type="BTSequence" id="BTSequence_spam_16"]
+custom_name = "Fendente (risponde allo spam)"
+children = [SubResource("BTCheckVar_spam_12"), SubResource("BTCheckVar_spam_14"), SubResource("BTAction_spam_15")]
+
+[sub_resource type="BTSelector" id="BTSelector_spam_17"]
+custom_name = "Assalto se pronto, altrimenti fendente"
+children = [SubResource("BTSequence_spam_10"), SubResource("BTSequence_spam_16")]
+
+[sub_resource type="BTSequence" id="BTSequence_spam_18"]
+custom_name = "Contrattacca (attaccato da vicino, non può schivare)"
+children = [SubResource("BTCheckVar_spam_2"), SubResource("BTCheckVar_spam_4"), SubResource("BTCheckVar_spam_6"), SubResource("BTSelector_spam_17")]
+
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_15"]
 custom_name = "REAZIONI"
-children = [SubResource("BTSequence_8"), SubResource("BTSequence_lancio_6"), SubResource("BTSequence_14")]
+children = [SubResource("BTSequence_8"), SubResource("BTSequence_lancio_6"), SubResource("BTSequence_spam_18"), SubResource("BTSequence_14")]
 
 [sub_resource type="BBVariant" id="BBVariant_16"]
 type = 3

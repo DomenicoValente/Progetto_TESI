@@ -20,6 +20,8 @@ class_name TatticheBoss
 ##   "dopo_schivata" → azioni da fare subito dopo la schivata
 ##   "contro_lanci"  → azioni da provare quando sta arrivando un lanciabile
 ##   "indietreggia_se_colpito" → appena colpito si allontana (come il BT del Maestro Ninja)
+##   "punisce_spam" → attaccato da vicino senza poter schivare: assalto se pronto, altrimenti fendente
+##                    (come il BT del Maestro Ninja)
 ##   "pausa"      → secondi (minimo e massimo) tra un attacco e il successivo
 
 const A := Nemico.Azione
@@ -58,7 +60,8 @@ const BOSS := {
 		"scelte": {
 			"quadrato": {"id": "contrattacca", "nome": "Contrattacca",
 				"regole": [[A.ASSALTO, 33, 100], [A.RAFFICA_KUNAI, 35, 140, GIOCATORE_AGGRESSIVO], [A.KUNAI_ESPLOSIVO, 40, 120, GIOCATORE_AGGRESSIVO], [A.SCHIVA, 0, 35], [A.VENTAGLIO, 20, 120], [A.LANCIA, 25, 140], [A.ATTACCA, 0, 17]],
-				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true},
+				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true,
+				"punisce_spam": true},
 			"triangolo": {"id": "attacca", "nome": "Attacca",
 				"regole": [[A.RAFFICA_KUNAI, 35, 140, GIOCATORE_PASSIVO], [A.KUNAI_ESPLOSIVO, 40, 120, GIOCATORE_PASSIVO], [A.ASSALTO, 40, 90, GIOCATORE_PASSIVO], [A.VENTAGLIO, 40, 110], [A.LANCIA, 40, 140], [A.ATTACCA, 0, 17]],
 				"distanza": 75.0, "schivata": 0.3, "dopo_schivata": [A.LANCIA], "contro_lanci": [], "pausa": [0.0, 0.0]},

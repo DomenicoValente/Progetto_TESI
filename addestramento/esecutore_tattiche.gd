@@ -3,7 +3,8 @@ extends Node
 ## Porta a termine la tattica data a un boss. È il piccolo "albero" intorno
 ## alla scelta da imparare, e non cambia tra persona e TBT. Quando il boss è libero prova, in ordine:
 ##   1. risposta dopo una schivata, se ce n'è una in corso → azione successiva
-##   2. reazioni  → schiva un attacco da vicino; indietreggia appena colpito (se la tattica lo prevede);
+##   2. reazioni  → schiva un attacco da vicino; se non può schivare punisce lo spam e indietreggia
+##                  appena colpito (se la tattica lo prevede);
 ##                  risponde a un lanciabile in arrivo
 ##   3. tattica   → la prima regola possibile (non durante la pausa tra due attacchi)
 ##   4. movimento → tiene la distanza voluta dalla tattica
@@ -22,6 +23,7 @@ const TEMPO_AGGRESSIVO := 2.0        ## secondi dall'ultimo attacco per la condi
 const TEMPO_LANCIO := 3.0            ## secondi dall'ultimo lancio per la condizione GIOCATORE_LANCIA
 const TOLLERANZA := 12.0             ## pixel di scarto ammessi dalla distanza da tenere
 const DISTANZA_ADDOSSO := 20.0       ## con distanza 0: più vicino di così gira intorno invece di inseguire
+const DISTANZA_SPAM := 30.0          ## come la schivata del BT del Maestro Ninja: attaccato da così vicino
 const TEMPO_COLPITO := 0.4           ## secondi dopo un colpo subito in cui indietreggia (come nel BT del Maestro Ninja)
 
 var boss: Nemico
@@ -119,6 +121,8 @@ func _reagisci(dati: Dictionary) -> bool:
 	if _vuole_schivare and boss.distanza_bersaglio() < TatticheBoss.BOSS[id_boss]["distanza_schivata"] and boss.esegui(A.SCHIVA):
 		_sequenza = dati["dopo_schivata"].duplicate()
 		return true
+	if dati.get("punisce_spam", false) and _risponde_allo_spam():
+		return true
 	if dati.get("indietreggia_se_colpito", false) and boss.percepito(&"tempo_da_colpo", 99.0) < TEMPO_COLPITO:
 		return boss.esegui(A.INDIETREGGIA)
 	if dati["contro_lanci"].is_empty() or not boss.lancio_in_arrivo():
@@ -127,6 +131,18 @@ func _reagisci(dati: Dictionary) -> bool:
 		if boss.esegui(azione):
 			return true
 	return false
+
+
+## Il giocatore attacca da vicino e la schivata è in ricarica: assalto se è pronto, altrimenti fendente.
+func _risponde_allo_spam() -> bool:
+	if not boss.percepito(&"giocatore_attacca", false) or boss.percepito(&"puo_schivare", true):
+		return false
+	var distanza := boss.distanza_bersaglio()
+	if distanza >= DISTANZA_SPAM:
+		return false
+	if boss.esegui(A.ASSALTO):
+		return true
+	return distanza < PORTATA_ATTACCO and boss.esegui(A.ATTACCA)
 
 
 func _attacca(dati: Dictionary) -> bool:

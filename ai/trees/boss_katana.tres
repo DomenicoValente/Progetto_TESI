@@ -118,6 +118,32 @@ azione = 5
 custom_name = "Schiva (il giocatore attacca da vicino)"
 children = [SubResource("BTCheckVar_2"), SubResource("BTCheckVar_4"), SubResource("BTCheckVar_6"), SubResource("BTAction_7")]
 
+[sub_resource type="BBVariant" id="BBVariant_lancio_1"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_2"]
+variable = &"lancio_in_arrivo"
+value = SubResource("BBVariant_lancio_1")
+
+[sub_resource type="BBVariant" id="BBVariant_lancio_3"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_4"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_lancio_3")
+
+[sub_resource type="BTAction" id="BTAction_lancio_5"]
+script = ExtResource("1_esegui")
+azione = 5
+
+[sub_resource type="BTSequence" id="BTSequence_lancio_6"]
+custom_name = "Schiva (arriva un lanciabile)"
+children = [SubResource("BTCheckVar_lancio_2"), SubResource("BTCheckVar_lancio_4"), SubResource("BTAction_lancio_5")]
+
 [sub_resource type="BBVariant" id="BBVariant_9"]
 type = 1
 saved_value = true
@@ -194,32 +220,6 @@ children = [SubResource("BTRandomSelector_22"), SubResource("BTAction_23")]
 [sub_resource type="BTSequence" id="BTSequence_25"]
 custom_name = "Non può schivare: avanti o indietro"
 children = [SubResource("BTCheckVar_10"), SubResource("BTCheckVar_12"), SubResource("BTDynamicSelector_24")]
-
-[sub_resource type="BBVariant" id="BBVariant_lancio_1"]
-type = 1
-saved_value = true
-resource_name = "true"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_2"]
-variable = &"lancio_in_arrivo"
-value = SubResource("BBVariant_lancio_1")
-
-[sub_resource type="BBVariant" id="BBVariant_lancio_3"]
-type = 1
-saved_value = true
-resource_name = "true"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_4"]
-variable = &"puo_schivare"
-value = SubResource("BBVariant_lancio_3")
-
-[sub_resource type="BTAction" id="BTAction_lancio_5"]
-script = ExtResource("1_esegui")
-azione = 5
-
-[sub_resource type="BTSequence" id="BTSequence_lancio_6"]
-custom_name = "Schiva (arriva un lanciabile)"
-children = [SubResource("BTCheckVar_lancio_2"), SubResource("BTCheckVar_lancio_4"), SubResource("BTAction_lancio_5")]
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_26"]
 custom_name = "REAZIONI"
@@ -330,33 +330,6 @@ azione = 4
 custom_name = "Attacco con la katana"
 children = [SubResource("BTCheckVar_56"), SubResource("BTCheckVar_58"), SubResource("BTAction_59")]
 
-[sub_resource type="BBVariant" id="BBVariant_61"]
-type = 3
-saved_value = 20.0
-resource_name = "20.0"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_62"]
-variable = &"dist_giocatore"
-check_type = 1
-value = SubResource("BBVariant_61")
-
-[sub_resource type="BBVariant" id="BBVariant_63"]
-type = 1
-saved_value = false
-resource_name = "false"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_64"]
-variable = &"puo_attaccare"
-value = SubResource("BBVariant_63")
-
-[sub_resource type="BTAction" id="BTAction_65"]
-script = ExtResource("1_esegui")
-azione = 3
-
-[sub_resource type="BTSequence" id="BTSequence_66"]
-custom_name = "Aggira (attacco in ricarica)"
-children = [SubResource("BTCheckVar_62"), SubResource("BTCheckVar_64"), SubResource("BTAction_65")]
-
 [sub_resource type="BBVariant" id="BBVariant_vortice_1"]
 type = 3
 saved_value = 20.0
@@ -392,6 +365,33 @@ azione = 12
 [sub_resource type="BTSequence" id="BTSequence_vortice_8"]
 custom_name = "Vortice a contatto (fendente in ricarica)"
 children = [SubResource("BTCheckVar_vortice_2"), SubResource("BTCheckVar_vortice_4"), SubResource("BTCheckVar_vortice_6"), SubResource("BTAction_vortice_7")]
+
+[sub_resource type="BBVariant" id="BBVariant_61"]
+type = 3
+saved_value = 20.0
+resource_name = "20.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_62"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_61")
+
+[sub_resource type="BBVariant" id="BBVariant_63"]
+type = 1
+saved_value = false
+resource_name = "false"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_64"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_63")
+
+[sub_resource type="BTAction" id="BTAction_65"]
+script = ExtResource("1_esegui")
+azione = 3
+
+[sub_resource type="BTSequence" id="BTSequence_66"]
+custom_name = "Aggira (attacco in ricarica)"
+children = [SubResource("BTCheckVar_62"), SubResource("BTCheckVar_64"), SubResource("BTAction_65")]
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_67"]
 custom_name = "CORPO A CORPO"
