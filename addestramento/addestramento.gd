@@ -8,8 +8,8 @@ extends LivelloBase
 ##   StileGiocatore     → conta cosa ha fatto il giocatore negli ultimi 10 secondi
 ##   Registratore       → scrive i dati da cui si impara
 ## Ogni partita comincia con la scelta della prima tattica. Quando uno dei due muore il file
-## della partita si chiude e compare la schermata di fine prova (chi ha vinto, Nuova prova
-## con lo stesso boss, Menu principale).
+## della partita si chiude e compare la schermata di fine prova (chi ha vinto, Riprova con lo
+## stesso boss, Torna all'addestramento, Torna al menu principale).
 
 const PARTENZA_BOSS := Vector2(320, 440)
 const ATTESA_FINE := 1.5            ## secondi tra la morte e la schermata di fine prova
@@ -71,5 +71,6 @@ func _fine_partita(id: String, esito: String) -> void:
 	await get_tree().create_timer(ATTESA_FINE).timeout
 	var fine := crea_game_over()
 	var vince_boss := esito == "vince_boss"
-	fine.apri("Vince il boss" if vince_boss else "Vince il giocatore", "Nuova prova",
+	fine.aggiungi_torna_addestramento(_ricomincia_con.bind(""))   # "" = si riapre la scelta del boss
+	fine.apri("Vince il boss" if vince_boss else "Vince il giocatore", "Riprova",
 			fine.ROSSO if vince_boss else fine.ORO, _ricomincia_con.bind(id))

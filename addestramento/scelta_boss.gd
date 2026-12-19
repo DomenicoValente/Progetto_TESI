@@ -60,8 +60,8 @@ func apri() -> void:
 func _mostra_comandi() -> void:
 	var combatte: Button = colonna.get_node("Combatte")
 	var tattiche: Button = colonna.get_node("Tattiche")
-	combatte.text = "Combatte: " + comandi.nome(comandi.giocatore)
-	tattiche.text = "Tattiche: " + comandi.nome(comandi.boss)
+	combatte.text = comandi.nome(comandi.giocatore) + ": Giocatore"
+	tattiche.text = comandi.nome(comandi.boss) + ": Tattiche"
 	combatte.disabled = not comandi.si_puo_cambiare()
 	tattiche.disabled = not comandi.due_controller()
 

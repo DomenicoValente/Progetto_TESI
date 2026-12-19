@@ -4,7 +4,8 @@ extends Control
 ##   Riprova          → ricomincia il livello (o il tutorial) da capo
 ##   Menu principale  → torna al titolo
 ## Nell'addestramento la stessa schermata fa da "fine prova": titolo con chi ha vinto,
-## "Nuova prova" (stesso boss, da capo) e "Menu principale".
+## "Riprova" (stesso boss, da capo), "Torna all'addestramento" (scelta del boss) e
+## "Torna al menu principale".
 
 const ROSSO := Color(0.95, 0.35, 0.3)
 const ORO := UtilitaMenu.ORO
@@ -41,10 +42,29 @@ func aperto() -> bool:
 	return finestra.visible
 
 
-## `scena` vuota = ricomincia la scena attuale
-func _esci(scena: String) -> void:
+## Aggiunge "Torna all'addestramento" sotto Riprova (solo nell'addestramento)
+func aggiungi_torna_addestramento(azione: Callable) -> void:
+	var colonna: VBoxContainer = $Finestra/Pannello/Colonna
+	var pulsante := Button.new()
+	pulsante.text = "Torna all'addestramento"
+	colonna.add_child(pulsante)
+	colonna.move_child(pulsante, 1)
+	pulsante.focus_entered.connect($switch_focus.play)
+	pulsante.pressed.connect(func(): _riprendi(); azione.call())
+	colonna.get_node("MenuPrincipale").text = "Torna al menu principale"
+	colonna.offset_left = 40.0      # più larga per i testi più lunghi
+	colonna.offset_right = 280.0
+	$Finestra/Pannello.offset_bottom += 40.0
+
+
+func _riprendi() -> void:
 	get_tree().paused = false
 	Musica.attenua("menu", false)
+
+
+## `scena` vuota = ricomincia la scena attuale
+func _esci(scena: String) -> void:
+	_riprendi()
 	if scena == "" and _al_riprova.is_valid():
 		_al_riprova.call()
 	elif scena == "":
