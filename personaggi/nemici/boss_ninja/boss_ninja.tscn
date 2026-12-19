@@ -776,6 +776,7 @@ script = ExtResource("1_enemy")
 max_health = 300
 danno_attacco = 14
 velocita_inseguimento = 42.0
+movimento_in_attacco = 1.0
 ricarica_attacco = 0.4
 ricarica_schivata = 1.2
 ricarica_lancio = 2.0

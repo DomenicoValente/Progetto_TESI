@@ -72,6 +72,7 @@ signal morto
 @export var forza_contraccolpo := 50.0
 @export var ricarica_attacco := 0.45  ## secondi minimi tra due attacchi
 @export var velocita_animazione_attacco := 1.8  ## 1 = velocità originale; più alto = colpo più rapido
+@export_range(0.0, 1.0, 0.05) var movimento_in_attacco := 0.0  ## durante il fendente avanza verso il giocatore: frazione della velocità di inseguimento (0 = fermo)
 @export var ricarica_schivata := 1.5  ## secondi minimi tra due schivate
 @export var distanza_minima := 13.0   ## sotto questa distanza Insegui si ferma
 
@@ -558,7 +559,9 @@ func _physics_process(delta: float) -> void:
 		_contraccolpo = _contraccolpo.move_toward(Vector2.ZERO, 200.0 * delta)
 	else:
 		match azione_corrente:
-			Azione.ATTENDI, Azione.ATTACCA, Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI:
+			Azione.ATTACCA:   # come il giocatore: si può camminare mentre si colpisce
+				velocity = verso.normalized() * velocita_inseguimento * movimento_in_attacco if verso.length() > distanza_minima else Vector2.ZERO
+			Azione.ATTENDI, Azione.LANCIA, Azione.VENTAGLIO, Azione.KUNAI_ESPLOSIVO, Azione.RAFFICA_KUNAI:
 				velocity = Vector2.ZERO
 			Azione.INSEGUI:
 				velocity = verso.normalized() * velocita_inseguimento if verso.length() > distanza_minima else Vector2.ZERO
