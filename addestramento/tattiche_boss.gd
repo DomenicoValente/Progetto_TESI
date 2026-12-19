@@ -24,7 +24,8 @@ class_name TatticheBoss
 ##   "contro_lanci"  → azioni da provare quando sta arrivando un lanciabile
 ##   "indietreggia_se_colpito" → appena colpito si allontana (come il BT del Maestro Ninja)
 ##   "punisce_spam" → azioni da provare quando è attaccato da vicino e non può schivare
-##                    (come i BT: il ninja assalto o fendente, la katana vortice o fendente)
+##                    (il ninja come il suo BT: assalto o fendente; la katana vortice o fendente,
+##                    mentre il suo BT risponde con scatto + fendente o assalto)
 ##   "pausa"      → secondi (minimo e massimo) tra un attacco e il successivo
 ##   "difensiva"  → (facoltativo) manopole che cambiano quando la tattica è in fase difensiva;
 ##   "alterna"    → secondi (minimo e massimo) di ogni fase: a caso, quindi a intervalli irregolari
