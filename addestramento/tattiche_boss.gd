@@ -82,8 +82,9 @@ const BOSS := {
 				"regole": [[A.ATTACCA, 0, 22], [A.RAFFICA_KUNAI, 0, 140], [A.VENTAGLIO, 0, 130], [A.ASSALTO, 33, 100], [A.KUNAI_ESPLOSIVO, 40, 120], [A.LANCIA, 0, 140]],
 				"distanza": 0.0, "schivata": 0.3, "dopo_schivata": [A.LANCIA], "contro_lanci": [], "pausa": [0.0, 0.0]},
 			"cerchio": {"id": "evita_colpi", "nome": "Evita i colpi",
-				# lontano, schiva i lanciabili, risponde con calma; niente corpo a corpo
-				"regole": [[A.LANCIA, 35, 150], [A.VENTAGLIO, 35, 130, GIOCATORE_SCOPERTO], [A.RAFFICA_KUNAI, 35, 150, GIOCATORE_SCOPERTO]],
+				# lontano, schiva i lanciabili, risponde con calma; niente corpo a corpo, ma ogni tanto
+				# (quando lo shuriken è in ricarica) l'assalto, per non essere prevedibile
+				"regole": [[A.LANCIA, 35, 150], [A.VENTAGLIO, 35, 130, GIOCATORE_SCOPERTO], [A.RAFFICA_KUNAI, 35, 150, GIOCATORE_SCOPERTO], [A.ASSALTO, 40, 110]],
 				"distanza": 110.0, "schivata": 1.0, "dopo_schivata": [A.LANCIA], "contro_lanci": [A.SCHIVA, A.VENTAGLIO], "pausa": [0.4, 0.8],
 				"indietreggia_se_colpito": true},
 			"croce": {"id": "imprevedibile", "nome": "Imprevedibile",
