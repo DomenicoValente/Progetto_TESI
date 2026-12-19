@@ -1,4 +1,4 @@
-extends Node2D
+extends LivelloBase
 ## Tutorial: un ingresso, la stanza del manichino, quattro stanze in fila collegate
 ## da corridoi, poi una stanza di riposo e l'arena del boss.
 ##   Ingresso             → il giocatore parte da qui
@@ -18,12 +18,15 @@ extends Node2D
 ## si attiva il nemico della stanza (parte il suo Behavior Tree). Senza finestra ("")
 ## il nemico si attiva appena il giocatore entra.
 ## Musica: nel tutorial suona sempre la traccia di combattimento (musica_fissa).
-## Ogni stanza ha un cancello che si apre quando i suoi nemici sono sconfitti;
-## a quel punto la vita del giocatore torna al massimo.
-## Se il giocatore muore, il tutorial ricomincia.
+## Ogni stanza ha un cancello che si apre quando i suoi nemici sono sconfitti.
+## La vita non si ricarica da sola: ci si cura con le pozioni o col letto.
+## La prima volta che la vita scende sotto la metà si apre la finestra sulla cura.
+## Se il giocatore muore si apre la schermata di game over (Riprova ricomincia il tutorial).
 
-const MENU_PRINCIPALE := "res://ui/menu_principale/menu_principale.tscn"
+const MENU_PRINCIPALE := UtilitaMenu.MENU_PRINCIPALE
 const LIMITI_TELECAMERA := Rect2i(-320, 16, 1632, 880)   ## tutta la mappa, in pixel
+const ATTESA_RIPARTENZA := 1.5   ## secondi prima del game over quando il giocatore muore
+const SOGLIA_CURA := 0.5         ## sotto questa frazione di vita si apre la finestra sulla cura
 const ATTESA_DOPO_BANDIERA := 1.5   ## secondi dopo il jingle prima di tornare al menu
 
 ## Stanze di combattimento in ordine: area, nemici, cancello d'uscita e finestra del tutorial
@@ -35,29 +38,19 @@ const STANZE := [
 	{"area": "Stanze/ParaSpeciale", "nemici": ["Nemici/NinjaRosso"], "cancello": "Cancelli/Cancello4", "finestra": "para_speciale"},
 ]
 
-## Musica: nel tutorial solo la traccia di combattimento (letta dall'autoload Musica)
-var musica_fissa := "combattimento"
-
 var _stanze_viste: Array[bool] = []
 var _stanze_finite: Array[bool] = []
 var _riposo_visto := false
 var _arena_vista := false
+var _cura_vista := false
 
-@onready var giocatore: Giocatore = $Giocatore
 @onready var finestra = $FinestraTutorial
-@onready var boss: Nemico = $Nemici/BossNinja
 @onready var cancello_arena: StaticBody2D = $Cancelli/CancelloArena
 @onready var cancello_finale: StaticBody2D = $Cancelli/CancelloFinale
-@onready var barra_boss: CanvasLayer = $BarraBoss
-@onready var vita_boss: ProgressBar = $BarraBoss/Vita
 
 
 func _ready() -> void:
-	var cam: Camera2D = giocatore.get_node("Camera2D")
-	cam.limit_left = LIMITI_TELECAMERA.position.x
-	cam.limit_top = LIMITI_TELECAMERA.position.y
-	cam.limit_right = LIMITI_TELECAMERA.end.x
-	cam.limit_bottom = LIMITI_TELECAMERA.end.y
+	prepara_livello($Nemici/BossNinja, LIMITI_TELECAMERA)
 
 	for i in STANZE.size():
 		_stanze_viste.append(false)
@@ -70,18 +63,13 @@ func _ready() -> void:
 	$Stanze/ArenaBoss.body_entered.connect(_on_entra_nell_arena)
 	boss.morto.connect(_on_boss_sconfitto)
 	$Bandiera.alzata.connect(_on_bandiera_alzata)
-	giocatore.morto.connect(_on_giocatore_morto)
+	giocatore.vita_cambiata.connect(_on_vita_cambiata)
+	giocatore.morto.connect(game_over.bind(ATTESA_RIPARTENZA))
 
 	# il cancello dell'arena è aperto finché il giocatore non entra
 	cancello_arena.get_node("CollisionShape2D").disabled = true
 	cancello_arena.visible = false
-	vita_boss.max_value = boss.max_health
 	barra_boss.visible = false
-
-
-func _process(_delta: float) -> void:
-	if barra_boss.visible:
-		vita_boss.value = boss.current_health
 
 
 ## Prima volta nella stanza: finestra del tutorial (in pausa), poi si attiva il nemico
@@ -97,16 +85,13 @@ func _on_entra_in_stanza(corpo: Node2D, indice: int) -> void:
 
 
 ## Chiamata quando muore un nemico: se nella stanza non ne restano, il cancello si apre
-## e il giocatore recupera tutta la vita
 func _controlla_stanza(indice: int) -> void:
 	for percorso in STANZE[indice]["nemici"]:
 		if not get_node(percorso).is_dead:
 			return
 	_stanze_finite[indice] = true
 	_apri_cancello(get_node(STANZE[indice]["cancello"]))
-	giocatore.heal(giocatore.vita_max)
 	Suoni.riproduci("cancello_aperto")
-	Suoni.riproduci("vita_ripristinata")
 
 
 func _apri_cancello(cancello: StaticBody2D) -> void:
@@ -114,6 +99,14 @@ func _apri_cancello(cancello: StaticBody2D) -> void:
 	var dissolvenza := create_tween()
 	dissolvenza.tween_property(cancello, "modulate:a", 0.0, 0.5)
 	dissolvenza.tween_callback(cancello.queue_free)
+
+
+## Prima volta sotto metà vita: spiega come curarsi
+func _on_vita_cambiata(vita: int, vita_max: int) -> void:
+	if _cura_vista or vita <= 0 or vita >= vita_max * SOGLIA_CURA or finestra.aperta():
+		return
+	_cura_vista = true
+	finestra.mostra(PagineTutorial.FINESTRE["cura"])
 
 
 ## Stanza di riposo: la prima volta spiega a cosa serve il letto
@@ -163,8 +156,3 @@ func _on_bandiera_alzata() -> void:
 	dissolvenza.tween_property(nero, "color:a", 1.0, 0.8)
 	await dissolvenza.finished
 	get_tree().change_scene_to_file(MENU_PRINCIPALE)
-
-
-func _on_giocatore_morto() -> void:
-	await get_tree().create_timer(1.5).timeout
-	get_tree().reload_current_scene()

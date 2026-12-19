@@ -5,7 +5,7 @@
 [ext_resource type="PackedScene" path="res://personaggi/giocatore/giocatore.tscn" id="3_giocatore"]
 [ext_resource type="PackedScene" path="res://ui/menu_in_game/menu_in_game.tscn" id="4_menu"]
 [ext_resource type="PackedScene" path="res://ui/hud/hud.tscn" id="5_hud"]
-[ext_resource type="PackedScene" path="res://personaggi/nemici/boss/boss_ninja.tscn" id="6_boss"]
+[ext_resource type="PackedScene" path="res://personaggi/nemici/boss_ninja/boss_ninja.tscn" id="6_boss"]
 
 [sub_resource type="RectangleShape2D" id="Muro_orizzontale"]
 size = Vector2(640, 16)

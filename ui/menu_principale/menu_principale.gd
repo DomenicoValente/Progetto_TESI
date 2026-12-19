@@ -2,7 +2,7 @@ extends Control
 ## Menu principale. Come in ADNS, ogni "pagina" del menu sta su un CanvasLayer
 ## della stessa scena e viene mostrata o nascosta:
 ##   CanvasLayer    → pagina principale (Gioca, Opzioni, Esci dal gioco)
-##   gioca_MM       → scelta del livello (Tutorial, Livello 1, Livello 2)
+##   gioca_MM       → scelta del livello (Tutorial, Livello 1, Livello 2, Addestramento)
 ##   options_MM     → opzioni, con i pulsanti in alto (Comandi, Suono, Indietro)
 ##   comandi_menu   → pannello dei comandi (sopra le opzioni)
 ##   suono_menu     → pannello dei volumi (sopra le opzioni)
@@ -13,6 +13,7 @@ const LIVELLI := {
 	"tutorial": "res://livelli/tutorial.tscn",
 	"livello_1": "res://livelli/livello_1.tscn",
 	"livello_2": "res://livelli/livello_2.tscn",
+	"addestramento": "res://addestramento/addestramento.tscn",
 }
 
 @onready var menu_principale: VBoxContainer = $CanvasLayer/VboxMM
@@ -40,13 +41,7 @@ func _ready() -> void:
 	var primo_slider: HSlider = $suono_menu/Panel/GridVolumi/SliderGenerale
 	primo_slider.focus_neighbor_top = primo_slider.get_path_to($options_MM/Panel/HBoxContainer/Suono)
 	# effetto sonoro del menu, come in ADNS: un suono quando cambia il pulsante selezionato
-	var coda: Array[Node] = [self]
-	while coda.size() > 0:
-		var nodo: Node = coda.pop_front()
-		for figlio in nodo.get_children():
-			if figlio is Button:
-				figlio.focus_entered.connect($switch_focus.play)
-			coda.append(figlio)
+	UtilitaMenu.collega_suono_focus(self, $switch_focus)
 
 
 ## Esc riporta indietro di una pagina
@@ -100,6 +95,9 @@ func _on_livello_1_pressed() -> void:
 func _on_livello_2_pressed() -> void:
 	_avvia_livello("livello_2")
 
+func _on_addestramento_pressed() -> void:
+	_avvia_livello("addestramento")
+
 
 func _avvia_livello(nome: String) -> void:
 	get_tree().change_scene_to_file(LIVELLI[nome])
@@ -139,24 +137,19 @@ func _on_indietro_opzioni_pressed() -> void:
 # (definiti in default_bus_layout.tres). Per ora i valori non vengono salvati.
 
 func _imposta_slider_volume() -> void:
-	$suono_menu/Panel/GridVolumi/SliderGenerale.value = db_to_linear(AudioServer.get_bus_volume_db(0))
-	$suono_menu/Panel/GridVolumi/SliderMusica.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Musica")))
-	$suono_menu/Panel/GridVolumi/SliderEffetti.value = db_to_linear(AudioServer.get_bus_volume_db(AudioServer.get_bus_index("Effetti")))
+	$suono_menu/Panel/GridVolumi/SliderGenerale.value = UtilitaMenu.volume("Master")
+	$suono_menu/Panel/GridVolumi/SliderMusica.value = UtilitaMenu.volume("Musica")
+	$suono_menu/Panel/GridVolumi/SliderEffetti.value = UtilitaMenu.volume("Effetti")
 
-
-func _imposta_volume(nome_bus: String, valore: float) -> void:
-	var bus := AudioServer.get_bus_index(nome_bus)
-	AudioServer.set_bus_volume_db(bus, linear_to_db(maxf(valore, 0.0001)))
-	AudioServer.set_bus_mute(bus, valore <= 0.0)
 
 func _on_slider_generale_value_changed(valore: float) -> void:
-	_imposta_volume("Master", valore)
+	UtilitaMenu.imposta_volume("Master", valore)
 
 func _on_slider_musica_value_changed(valore: float) -> void:
-	_imposta_volume("Musica", valore)
+	UtilitaMenu.imposta_volume("Musica", valore)
 
 func _on_slider_effetti_value_changed(valore: float) -> void:
-	_imposta_volume("Effetti", valore)
+	UtilitaMenu.imposta_volume("Effetti", valore)
 
 
 ## Freccia giù dalla riga Comandi / Suono / Indietro: va nel sottomenu aperto

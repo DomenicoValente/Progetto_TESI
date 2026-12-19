@@ -22,6 +22,7 @@ class_name Giocatore
 signal vita_cambiata(vita: int, vita_max: int)
 signal morto
 signal danno_subito(quantita: int)   ## per la UI (numero del danno sopra il giocatore)
+signal azione_iniziata(comando: String)   ## un'azione è partita davvero (nomi come in COMANDI)
 signal pozioni_cambiate(rimaste: int)
 
 const SCENA_SHURIKEN := preload("res://oggetti/proiettili/shuriken.tscn")
@@ -33,6 +34,10 @@ const SCENA_BOMBA_TRIBOLI := preload("res://oggetti/proiettili/bomba_triboli.tsc
 
 @export_group("Movimento")
 @export var velocita := 80.0
+
+@export_group("Reattività dei comandi")
+@export var memoria_comandi := 0.25             ## un tasto premuto mentre si è occupati resta valido per questi secondi
+@export var annulla_recuperi := true            ## true: la parte finale di schivata, attacco e lancio leggero si può saltare
 
 @export_group("Attacco caricato")
 @export var durata_carica := 0.35               ## secondi in cui lo sprite trema prima dello scatto
@@ -100,8 +105,8 @@ var _pozioni_iniziali := 8                      ## per il letto: quante pozioni 
 const HITBOX_ARMI := {
 	"katana": {"forma": "arco", "raggio": 20.0, "movimento": 1.0},
 	"ascia": {"forma": "arco", "raggio": 26.0, "movimento": 1.0, "carica_extra": 0.07},   # carica dell'attacco caricato un po' più lunga
-	"lancia": {"forma": "rettangolo", "lunghezza": 26.0, "larghezza": 6.0, "movimento": 1.0, "frame_attivi": [1, 2],
-		"offset": {"down": Vector2(-2, 19), "up": Vector2(0, -17), "left": Vector2(-19, 4), "right": Vector2(19, 4)}},
+	"lancia": {"forma": "rettangolo", "lunghezza": 23.0, "larghezza": 6.0, "movimento": 1.0, "frame_attivi": [1, 2],
+		"offset": {"down": Vector2(-2, 17.5), "up": Vector2(0, -15.5), "left": Vector2(-17.5, 4), "right": Vector2(17.5, 4)}},
 }
 ## Archi del fendente: [angolo iniziale, angolo finale] in gradi rispetto alla direzione
 ## d'attacco. Frame 1 = parte alta del fendente, frame 2 = parte bassa.
@@ -124,6 +129,8 @@ var is_dead := false
 var in_lancio_leggero := false ## lancio leggero in corso: si può camminare, ma non fare altre azioni
 var in_cerimonia := false      ## fine livello (raccoglie e alza la bandierina): fermo e non colpibile
 
+var _comando := ""             ## ultimo comando premuto, in attesa di poter partire ("" = nessuno)
+var _tempo_comando := 0.0      ## secondi per cui resta ancora valido
 var _arma := "katana"          ## arma usata nell'attacco in corso
 var _direzione_schivata := Vector2.ZERO
 var _attesa_schivata := 0.0
@@ -169,6 +176,7 @@ func _physics_process(delta: float) -> void:
 	if is_dead:
 		return
 	if in_cerimonia:
+		_comando = ""
 		velocity = Vector2.ZERO
 		return   # le animazioni della cerimonia partono da raccogli_oggetto() e alza_oggetto()
 	# la pozione si usa in qualsiasi momento (anche mentre si attacca o si schiva)
@@ -176,6 +184,9 @@ func _physics_process(delta: float) -> void:
 		usa_pozione()
 
 	var input := Input.get_vector("left", "right", "up", "down")
+	_leggi_comando(delta)
+	if annulla_recuperi and _comando != "" and _comando_pronto() and _in_recupero():
+		_salta_recupero()
 
 	if _fase_caricato != "":
 		_aggiorna_attacco_caricato(delta)
@@ -196,25 +207,84 @@ func _physics_process(delta: float) -> void:
 	else:
 		velocity = input * velocita
 		if input != Vector2.ZERO:
-			direzione = _dir_da_vettore(input)
+			direzione = Direzioni.da_vettore(input)
 			mira = input.normalized()
-		if in_lancio_leggero:
-			pass                                  # durante il lancio leggero si cammina e basta
-		elif Input.is_action_just_pressed("attack"):
-			_inizia_attacco()
-		elif Input.is_action_just_pressed("attacco_caricato"):
-			_inizia_attacco_caricato()
-		elif Input.is_action_just_pressed("lancia_leggero"):
-			_inizia_lancio(Inventario.LEGGERO)
-		elif Input.is_action_just_pressed("lancia_pesante"):
-			_inizia_lancio(Inventario.PESANTE)
-		elif Input.is_action_just_pressed("parata"):
-			_inizia_parata()
-		elif Input.is_action_just_pressed("schivata"):
-			_inizia_schivata(input)
+		if not in_lancio_leggero:                 # durante il lancio leggero si cammina e basta
+			_esegui_comando(input)
 
 	move_and_slide()
 	_aggiorna_animazione()
+
+
+# =====================================================================
+#  COMANDI: un tasto premuto mentre il giocatore è occupato non va perso.
+#  Resta in memoria per `memoria_comandi` secondi e parte appena possibile;
+#  conta solo l'ultimo tasto premuto. Inoltre la parte finale di alcune azioni
+#  (quando il colpo o il lancio è già partito) si può saltare:
+#    schivata (ultimo fotogramma)         → qualsiasi altra azione
+#    attacco (ultimo fotogramma)          → schivata o parata
+#    lancio leggero (dopo il lancio)      → attacchi, schivata o parata
+# =====================================================================
+
+const COMANDI := ["attack", "attacco_caricato", "lancia_leggero", "lancia_pesante", "parata", "schivata"]
+
+
+func _leggi_comando(delta: float) -> void:
+	_tempo_comando -= delta
+	if _tempo_comando <= 0.0:
+		_comando = ""
+	for comando in COMANDI:
+		if Input.is_action_just_pressed(comando):
+			_comando = comando
+			_tempo_comando = memoria_comandi
+			return
+
+
+## false se l'azione è ancora in ricarica: il comando aspetta
+func _comando_pronto() -> bool:
+	match _comando:
+		"schivata": return _attesa_schivata <= 0.0
+		"parata": return _attesa_parata <= 0.0
+		"lancia_leggero", "lancia_pesante": return _attesa_lancio <= 0.0
+	return true
+
+
+func _esegui_comando(input: Vector2) -> void:
+	if _comando == "" or not _comando_pronto():
+		return
+	var comando := _comando
+	_comando = ""
+	match comando:
+		"attack": _inizia_attacco()
+		"attacco_caricato": _inizia_attacco_caricato()
+		"lancia_leggero": _inizia_lancio(Inventario.LEGGERO)
+		"lancia_pesante": _inizia_lancio(Inventario.PESANTE)
+		"parata": _inizia_parata()
+		"schivata": _inizia_schivata(input)
+
+
+## true se l'azione in corso è nella parte finale e il comando in attesa può saltarla
+func _in_recupero() -> bool:
+	if stordito:
+		return false
+	if in_schivata:
+		return _comando != "schivata" and anim.frame >= 2
+	if in_attacco:
+		return _comando in ["schivata", "parata"] and anim.frame >= 3
+	if in_lancio_leggero:
+		return not _comando.begins_with("lancia") and _oggetto_in_lancio == "" and anim.frame >= 2
+	return false
+
+
+func _salta_recupero() -> void:
+	if in_schivata:
+		in_schivata = false
+		collision_layer = _layer_corpo   # hitbox del corpo di nuovo attiva
+	if in_attacco:
+		in_attacco = false
+		hitbox_shape.set_deferred("disabled", true)
+	in_lancio_leggero = false
+	occupato = false
 
 
 func _aggiorna_animazione() -> void:
@@ -235,6 +305,7 @@ func _inizia_attacco() -> void:
 	_dir_attacco = direzione
 	occupato = true
 	in_attacco = true
+	azione_iniziata.emit("attack")
 	_nemici_colpiti.clear()
 	var dati: Dictionary = HITBOX_ARMI[_arma]
 	if dati["forma"] == "rettangolo":
@@ -255,7 +326,7 @@ func _prepara_rettangolo(dati: Dictionary, dir: String) -> void:
 
 ## Katana e ascia: spicchio di cerchio (frame 1 = parte alta del fendente, frame 2 = parte bassa)
 func _prepara_arco(dati: Dictionary, dir: String, spicchio: int) -> void:
-	var base := rad_to_deg(_vettore_da_dir(dir).angle())
+	var base := rad_to_deg(Direzioni.in_vettore(dir).angle())
 	var verso: float = VERSO_FENDENTE[dir]
 	var da: float = base + verso * SPICCHI_FENDENTE[spicchio][0]
 	var a: float = base + verso * SPICCHI_FENDENTE[spicchio][1]
@@ -285,15 +356,13 @@ func _prepara_arco(dati: Dictionary, dir: String, spicchio: int) -> void:
 #  Ogni colpo fa il danno dell'arma moltiplicato.
 # =====================================================================
 
-const GIRO := ["right", "up", "left", "down"]   ## ordine delle direzioni nella rotazione
-
-
 func _inizia_attacco_caricato() -> void:
 	Suoni.riproduci("carica")
 	_arma = Inventario.arma_equipaggiata()["id"]
 	_dir_attacco = direzione
 	occupato = true
 	_fase_caricato = "carica"
+	azione_iniziata.emit("attacco_caricato")
 	_tempo_caricato = 0.0
 	_nemici_colpiti.clear()
 	anim.play("idle_" + direzione)
@@ -312,14 +381,14 @@ func _aggiorna_attacco_caricato(delta: float) -> void:
 	if _tempo_caricato >= durata_scatto:
 		_fine_attacco_caricato()
 		return
-	velocity = _vettore_da_dir(_dir_attacco) * velocita_scatto
+	velocity = Direzioni.in_vettore(_dir_attacco) * velocita_scatto
 	var colpo := 0
 	if HITBOX_ARMI[_arma]["forma"] == "arco":
 		var passo := int(_tempo_caricato / intervallo_rotazione)
-		var partenza := GIRO.find(_dir_attacco)
-		var dir: String = GIRO[(partenza + passo) % GIRO.size()]
+		var partenza := Direzioni.GIRO.find(_dir_attacco)
+		var dir: String = Direzioni.GIRO[(partenza + passo) % Direzioni.GIRO.size()]
 		_mostra_frame("attack_%s_%s" % [_arma, dir], 2)
-		colpo = passo / GIRO.size()                 # un colpo per ogni giro completo
+		colpo = passo / Direzioni.GIRO.size()                 # un colpo per ogni giro completo
 		if colpo >= colpi_rotazione:
 			hitbox_shape.set_deferred("disabled", true)   # giri oltre il massimo: niente colpi
 	else:
@@ -396,6 +465,7 @@ func _inizia_lancio(tipo: String) -> void:
 		return                                   # oggetto finito
 	_oggetto_in_lancio = oggetto["id"]
 	_tipo_in_lancio = tipo
+	azione_iniziata.emit("lancia_leggero" if tipo == Inventario.LEGGERO else "lancia_pesante")
 	_tempo_pressione = Time.get_ticks_msec()
 	var veloce: float = oggetto.get("velocita_lancio", 1.0)   # alcuni oggetti si lanciano più in fretta
 	_attesa_lancio = ricarica_lancio / veloce
@@ -459,14 +529,8 @@ func _lancia_ad_arco(scena: PackedScene, danno: int, raggio: float, miccia: floa
 
 
 func _crea_proiettile(scena: PackedScene, dir: Vector2, vel: float, danno: int) -> Node2D:
-	var p := scena.instantiate()
-	p.global_position = global_position + dir * 10.0
-	p.direzione = dir
-	p.velocita = vel
-	p.danno = danno
-	p.gruppo_bersaglio = "enemies"       # i proiettili del giocatore colpiscono i nemici
-	get_parent().add_child(p)
-	return p
+	# i proiettili del giocatore colpiscono i nemici
+	return Lanciabili.scaglia(scena, self, "enemies", dir, 10.0, vel, danno)
 
 
 # =====================================================================
@@ -477,11 +541,12 @@ func _crea_proiettile(scena: PackedScene, dir: Vector2, vel: float, danno: int) 
 func _inizia_schivata(input: Vector2) -> void:
 	if _attesa_schivata > 0.0:
 		return
-	_direzione_schivata = input.normalized() if input != Vector2.ZERO else _vettore_da_dir(direzione)
-	direzione = _dir_da_vettore(_direzione_schivata)
+	_direzione_schivata = input.normalized() if input != Vector2.ZERO else Direzioni.in_vettore(direzione)
+	direzione = Direzioni.da_vettore(_direzione_schivata)
 	_attesa_schivata = ricarica_schivata
 	occupato = true
 	in_schivata = true
+	azione_iniziata.emit("schivata")
 	collision_layer = 0          # hitbox del corpo spenta: armi e proiettili non lo "vedono"
 	                             # (i muri lo bloccano ancora: dipende dalla maschera, non dal layer)
 	anim.play("roll_" + direzione, velocita_animazione_schivata)
@@ -500,6 +565,7 @@ func _inizia_parata() -> void:
 		return
 	Suoni.riproduci("parata")
 	in_parata = true
+	azione_iniziata.emit("parata")
 	occupato = true
 	_tempo_parata = 0.0
 	_attesa_parata = ricarica_parata
@@ -531,12 +597,7 @@ func prova_parata() -> bool:
 	_fine_parata()          # parata riuscita: il giocatore può subito contrattaccare
 	Suoni.riproduci("parata_riuscita")
 	Hitstop.ferma(Hitstop.PARATA)
-	var scritta := Node2D.new()
-	scritta.set_script(preload("res://ui/hud/numero_danno.gd"))
-	scritta.testo = "Parata!"
-	scritta.colore = Color(1, 0.9, 0.4)
-	scritta.position = global_position
-	get_parent().add_child(scritta)
+	ScrittaVolante.mostra(self, "Parata!", Color(1, 0.9, 0.4))
 	return true
 
 
@@ -603,12 +664,7 @@ func riposa() -> bool:
 	heal(vita_max)
 	Suoni.riproduci("vita_ripristinata")
 	_mostra_bagliore_cura()
-	var scritta := Node2D.new()
-	scritta.set_script(preload("res://ui/hud/numero_danno.gd"))
-	scritta.testo = "Riposato!"
-	scritta.colore = Color(0.5, 1, 0.55)
-	scritta.position = global_position
-	get_parent().add_child(scritta)
+	ScrittaVolante.mostra(self, "Riposato!", Color(0.5, 1, 0.55))
 	return true
 
 
@@ -770,21 +826,3 @@ func _on_hitbox_body_entered(body: Node2D) -> void:
 			Hitstop.ferma(Hitstop.COLPO_PESANTE)
 		else:
 			Hitstop.ferma(Hitstop.COLPO)
-
-
-# =====================================================================
-#  UTILITÀ
-# =====================================================================
-
-func _dir_da_vettore(v: Vector2) -> String:
-	if abs(v.x) > abs(v.y):
-		return "right" if v.x > 0 else "left"
-	return "down" if v.y > 0 else "up"
-
-
-func _vettore_da_dir(d: String) -> Vector2:
-	match d:
-		"up": return Vector2.UP
-		"left": return Vector2.LEFT
-		"right": return Vector2.RIGHT
-	return Vector2.DOWN

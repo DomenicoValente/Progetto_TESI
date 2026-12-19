@@ -24,3 +24,16 @@ static func avversario(io: Node, area: Area2D) -> Node:
 	if altro.get("gruppo_bersaglio") == io.get("gruppo_bersaglio"):
 		return null
 	return altro
+
+
+## Crea un proiettile lanciato da `chi`, a `distanza` pixel da lui nella direzione `dir`.
+## `gruppo` è quello dei bersagli ("enemies" o "player").
+static func scaglia(scena: PackedScene, chi: Node2D, gruppo: String, dir: Vector2, distanza: float, velocita: float, danno: int) -> Node2D:
+	var p := scena.instantiate()
+	p.global_position = chi.global_position + dir * distanza
+	p.direzione = dir
+	p.velocita = velocita
+	p.danno = danno
+	p.gruppo_bersaglio = gruppo
+	chi.get_parent().add_child(p)
+	return p

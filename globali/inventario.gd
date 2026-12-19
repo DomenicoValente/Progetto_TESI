@@ -49,25 +49,25 @@ const RITARDO := 1.5     ## attesa tra un lancio e l'altro per gli oggetti "con 
 
 var lanciabili := {
 	LEGGERO: [
-		{"id": "kunai", "nome": "Kunai", "utilizzi": 10, "ricarica": 20.0, "ritardo": 0.0,
+		{"id": "kunai", "nome": "Kunai", "utilizzi": 15, "ricarica": 10.0, "ritardo": 0.0,
 			"icona": ITEMS + "Projectile/Kunai.png"},
-		{"id": "shuriken", "nome": "Shuriken", "utilizzi": 13, "ricarica": 15.0, "ritardo": 0.0,
+		{"id": "shuriken", "nome": "Shuriken", "utilizzi": 15, "ricarica": 10.0, "ritardo": 0.0,
 			"icona": ITEMS + "Projectile/Shuriken.png"},
-		{"id": "kunai_esplosivo", "nome": "Kunai esplosivo", "utilizzi": 4, "ricarica": 30.0, "ritardo": 0.0,
+		{"id": "kunai_esplosivo", "nome": "Kunai esplosivo", "utilizzi": 10, "ricarica": 15.0, "ritardo": 0.0,
 			"velocita_lancio": 1.6, "icona": ITEMS + "Projectile/Kunai.png", "colore": Color(1.0, 0.55, 0.35)},
-		{"id": "kunai_ventaglio", "nome": "Kunai a ventaglio", "utilizzi": 5, "ricarica": 30.0, "ritardo": 0.0,
+		{"id": "kunai_ventaglio", "nome": "Kunai a ventaglio", "utilizzi": 8, "ricarica": 15.0, "ritardo": 0.0,
 			"velocita_lancio": 1.6, "icona": ITEMS + "Projectile/Kunai.png", "colore": Color(0.6, 0.85, 1.0),
 			"icona_hud": ICONE + "kunai_ventaglio.png"},
 	],
 	PESANTE: [
-		{"id": "bomba", "nome": "Bomba", "utilizzi": 5, "ricarica": 40.0, "ritardo": 0.0,
+		{"id": "bomba", "nome": "Bomba", "utilizzi": 7, "ricarica": 15.0, "ritardo": 0.0,
 			"icona": ITEMS + "Projectile/Bomb.png"},
-		{"id": "dinamite", "nome": "Dinamite", "utilizzi": 3, "ricarica": 40.0, "ritardo": 0.0,
+		{"id": "dinamite", "nome": "Dinamite", "utilizzi": 4, "ricarica": 15.0, "ritardo": 0.0,
 			"icona": ITEMS + "Projectile/Dynamite.png"},
-		{"id": "raffica_shuriken", "nome": "Raffica", "utilizzi": 2, "ricarica": 40.0, "ritardo": RITARDO,
+		{"id": "raffica_shuriken", "nome": "Raffica", "utilizzi": 3, "ricarica": 15.0, "ritardo": RITARDO,
 			"icona": ITEMS + "Projectile/Shuriken.png", "colore": Color(0.6, 0.85, 1.0),
 			"icona_hud": ICONE + "raffica_shuriken.png"},
-		{"id": "bomba_triboli", "nome": "Bomba di triboli", "utilizzi": 3, "ricarica": 40.0, "ritardo": 0.0,
+		{"id": "bomba_triboli", "nome": "Bomba di triboli", "utilizzi": 5, "ricarica": 15.0, "ritardo": 0.0,
 			"icona": ITEMS + "Projectile/Caltrop.png", "icona_hud": ICONE + "bomba_triboli.png"},
 	],
 }

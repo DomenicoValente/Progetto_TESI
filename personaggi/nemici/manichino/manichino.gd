@@ -53,6 +53,7 @@ func _muori() -> void:
 	anim.modulate = Color.WHITE
 	Suoni.riproduci("nemico_morto")
 	anim.play("morte")
+	Nemico.dissolvi(self)
 	morto.emit()
 
 

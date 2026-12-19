@@ -46,7 +46,7 @@ const VOCI := [
 ]
 const Y_SOTTO := 88.0             ## altezza (scala 1) a cui passa la linea "dx_sotto"
 const RAGGIO_TASTO := 8.0         ## la linea parte dal bordo del tasto, non dal centro
-const COLORE_LINEA := Color(1, 0.84, 0.35)
+const COLORE_LINEA := UtilitaMenu.ORO
 const COLORE_TESTO := Color(1, 0.95, 0.85)
 const DIM_TESTO := 9
 const ALTEZZA_SCHEDE := 18.0

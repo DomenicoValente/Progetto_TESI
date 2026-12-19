@@ -73,9 +73,14 @@ var/puo_catena_scatti/type = 1
 var/puo_catena_scatti/value = false
 var/puo_catena_scatti/hint = 0
 var/puo_catena_scatti/hint_string = ""
+var/lancio_in_arrivo/name = &"lancio_in_arrivo"
+var/lancio_in_arrivo/type = 1
+var/lancio_in_arrivo/value = false
+var/lancio_in_arrivo/hint = 0
+var/lancio_in_arrivo/hint_string = ""
 
 [sub_resource type="BTComment" id="BTComment_91"]
-custom_name = "Mai ATTENDI: reazioni > fase 2 > attacchi rossi > corpo a corpo > chiudi la distanza > insegui."
+custom_name = "Mai ATTENDI: reazioni > attacchi rossi > corpo a corpo > chiudi la distanza > insegui."
 
 [sub_resource type="BBVariant" id="BBVariant_1"]
 type = 1
@@ -112,6 +117,32 @@ azione = 5
 [sub_resource type="BTSequence" id="BTSequence_8"]
 custom_name = "Schiva (il giocatore attacca da vicino)"
 children = [SubResource("BTCheckVar_2"), SubResource("BTCheckVar_4"), SubResource("BTCheckVar_6"), SubResource("BTAction_7")]
+
+[sub_resource type="BBVariant" id="BBVariant_lancio_1"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_2"]
+variable = &"lancio_in_arrivo"
+value = SubResource("BBVariant_lancio_1")
+
+[sub_resource type="BBVariant" id="BBVariant_lancio_3"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_4"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_lancio_3")
+
+[sub_resource type="BTAction" id="BTAction_lancio_5"]
+script = ExtResource("1_esegui")
+azione = 5
+
+[sub_resource type="BTSequence" id="BTSequence_lancio_6"]
+custom_name = "Schiva (arriva un lanciabile)"
+children = [SubResource("BTCheckVar_lancio_2"), SubResource("BTCheckVar_lancio_4"), SubResource("BTAction_lancio_5")]
 
 [sub_resource type="BBVariant" id="BBVariant_9"]
 type = 1
@@ -192,58 +223,7 @@ children = [SubResource("BTCheckVar_10"), SubResource("BTCheckVar_12"), SubResou
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_26"]
 custom_name = "REAZIONI"
-children = [SubResource("BTSequence_8"), SubResource("BTSequence_25")]
-
-[sub_resource type="BBVariant" id="BBVariant_44"]
-type = 3
-saved_value = 0.5
-resource_name = "0.5"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_45"]
-variable = &"hp_self"
-check_type = 2
-value = SubResource("BBVariant_44")
-
-[sub_resource type="BBVariant" id="BBVariant_46"]
-type = 3
-saved_value = 20.0
-resource_name = "20.0"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_47"]
-variable = &"dist_giocatore"
-check_type = 3
-value = SubResource("BBVariant_46")
-
-[sub_resource type="BBVariant" id="BBVariant_48"]
-type = 3
-saved_value = 130.0
-resource_name = "130.0"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_49"]
-variable = &"dist_giocatore"
-check_type = 1
-value = SubResource("BBVariant_48")
-
-[sub_resource type="BBVariant" id="BBVariant_50"]
-type = 1
-saved_value = true
-resource_name = "true"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_51"]
-variable = &"puo_vortice"
-value = SubResource("BBVariant_50")
-
-[sub_resource type="BTAction" id="BTAction_52"]
-script = ExtResource("1_esegui")
-azione = 12
-
-[sub_resource type="BTSequence" id="BTSequence_53"]
-custom_name = "Vortice anche da lontano"
-children = [SubResource("BTCheckVar_47"), SubResource("BTCheckVar_49"), SubResource("BTCheckVar_51"), SubResource("BTAction_52")]
-
-[sub_resource type="BTSequence" id="BTSequence_54"]
-custom_name = "FASE 2: vita sotto il 50%"
-children = [SubResource("BTCheckVar_45"), SubResource("BTSequence_53")]
+children = [SubResource("BTSequence_8"), SubResource("BTSequence_lancio_6"), SubResource("BTSequence_25")]
 
 [sub_resource type="BBVariant" id="BBVariant_27"]
 type = 3
@@ -350,6 +330,42 @@ azione = 4
 custom_name = "Attacco con la katana"
 children = [SubResource("BTCheckVar_56"), SubResource("BTCheckVar_58"), SubResource("BTAction_59")]
 
+[sub_resource type="BBVariant" id="BBVariant_vortice_1"]
+type = 3
+saved_value = 20.0
+resource_name = "20.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_vortice_2"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_vortice_1")
+
+[sub_resource type="BBVariant" id="BBVariant_vortice_3"]
+type = 1
+saved_value = false
+resource_name = "false"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_vortice_4"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_vortice_3")
+
+[sub_resource type="BBVariant" id="BBVariant_vortice_5"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_vortice_6"]
+variable = &"puo_vortice"
+value = SubResource("BBVariant_vortice_5")
+
+[sub_resource type="BTAction" id="BTAction_vortice_7"]
+script = ExtResource("1_esegui")
+azione = 12
+
+[sub_resource type="BTSequence" id="BTSequence_vortice_8"]
+custom_name = "Vortice a contatto (fendente in ricarica)"
+children = [SubResource("BTCheckVar_vortice_2"), SubResource("BTCheckVar_vortice_4"), SubResource("BTCheckVar_vortice_6"), SubResource("BTAction_vortice_7")]
+
 [sub_resource type="BBVariant" id="BBVariant_61"]
 type = 3
 saved_value = 20.0
@@ -379,7 +395,7 @@ children = [SubResource("BTCheckVar_62"), SubResource("BTCheckVar_64"), SubResou
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_67"]
 custom_name = "CORPO A CORPO"
-children = [SubResource("BTSequence_60"), SubResource("BTSequence_66")]
+children = [SubResource("BTSequence_60"), SubResource("BTSequence_vortice_8"), SubResource("BTSequence_66")]
 
 [sub_resource type="BBVariant" id="BBVariant_68"]
 type = 3
@@ -493,9 +509,9 @@ azione = 1
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_93"]
 custom_name = "Maestro della katana: pressione costante (priorità dall'alto)"
-children = [SubResource("BTComment_91"), SubResource("BTDynamicSelector_26"), SubResource("BTSequence_54"), SubResource("BTDynamicSelector_43"), SubResource("BTDynamicSelector_67"), SubResource("BTDynamicSelector_90"), SubResource("BTAction_92")]
+children = [SubResource("BTComment_91"), SubResource("BTDynamicSelector_26"), SubResource("BTDynamicSelector_43"), SubResource("BTDynamicSelector_67"), SubResource("BTDynamicSelector_90"), SubResource("BTAction_92")]
 
 [resource]
-description = "Maestro della katana (livello 2): albero di corpo a corpo; catene di scatti e scatto per chiudere la distanza; vortice e assalto come attacchi rossi."
+description = "Maestro della katana (livello 2): albero di corpo a corpo; catene di scatti e scatto per chiudere la distanza; vortice e assalto come attacchi rossi. Nessuna fase legata alla vita."
 blackboard_plan = SubResource("BlackboardPlan_1")
 root_task = SubResource("BTDynamicSelector_93")

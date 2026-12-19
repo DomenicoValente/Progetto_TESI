@@ -58,9 +58,14 @@ var/puo_raffica_kunai/type = 1
 var/puo_raffica_kunai/value = false
 var/puo_raffica_kunai/hint = 0
 var/puo_raffica_kunai/hint_string = ""
+var/lancio_in_arrivo/name = &"lancio_in_arrivo"
+var/lancio_in_arrivo/type = 1
+var/lancio_in_arrivo/value = false
+var/lancio_in_arrivo/hint = 0
+var/lancio_in_arrivo/hint_string = ""
 
 [sub_resource type="BTComment" id="BTComment_82"]
-custom_name = "Boss aggressivo: reazioni > corpo a corpo > fase 2 > attacchi a distanza > inseguimento > attesa. Ogni gruppo è un selettore dinamico."
+custom_name = "Boss a distanza: reazioni > corpo a corpo > raffica > attacchi a distanza > inseguimento > attesa. Ogni gruppo è un selettore dinamico."
 
 [sub_resource type="BBVariant" id="BBVariant_1"]
 type = 1
@@ -98,6 +103,32 @@ azione = 5
 custom_name = "Schiva (il giocatore attacca da vicino)"
 children = [SubResource("BTCheckVar_2"), SubResource("BTCheckVar_4"), SubResource("BTCheckVar_6"), SubResource("BTAction_7")]
 
+[sub_resource type="BBVariant" id="BBVariant_lancio_1"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_2"]
+variable = &"lancio_in_arrivo"
+value = SubResource("BBVariant_lancio_1")
+
+[sub_resource type="BBVariant" id="BBVariant_lancio_3"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_lancio_4"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_lancio_3")
+
+[sub_resource type="BTAction" id="BTAction_lancio_5"]
+script = ExtResource("1_esegui")
+azione = 5
+
+[sub_resource type="BTSequence" id="BTSequence_lancio_6"]
+custom_name = "Schiva (arriva un lanciabile)"
+children = [SubResource("BTCheckVar_lancio_2"), SubResource("BTCheckVar_lancio_4"), SubResource("BTAction_lancio_5")]
+
 [sub_resource type="BBVariant" id="BBVariant_9"]
 type = 3
 saved_value = 0.4
@@ -108,27 +139,97 @@ variable = &"tempo_da_colpo"
 check_type = 1
 value = SubResource("BBVariant_9")
 
-[sub_resource type="BBVariant" id="BBVariant_11"]
-type = 3
-saved_value = 0.5
-resource_name = "0.5"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_12"]
-variable = &"hp_self"
-check_type = 3
-value = SubResource("BBVariant_11")
-
 [sub_resource type="BTAction" id="BTAction_13"]
 script = ExtResource("1_esegui")
 azione = 2
 
 [sub_resource type="BTSequence" id="BTSequence_14"]
-custom_name = "Indietreggia (appena colpito, solo in fase 1)"
-children = [SubResource("BTCheckVar_10"), SubResource("BTCheckVar_12"), SubResource("BTAction_13")]
+custom_name = "Indietreggia (appena colpito)"
+children = [SubResource("BTCheckVar_10"), SubResource("BTAction_13")]
+
+[sub_resource type="BBVariant" id="BBVariant_spam_1"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_2"]
+variable = &"giocatore_attacca"
+value = SubResource("BBVariant_spam_1")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_3"]
+type = 3
+saved_value = 30.0
+resource_name = "30.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_4"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_spam_3")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_5"]
+type = 1
+saved_value = false
+resource_name = "false"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_6"]
+variable = &"puo_schivare"
+value = SubResource("BBVariant_spam_5")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_7"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_8"]
+variable = &"puo_assalto"
+value = SubResource("BBVariant_spam_7")
+
+[sub_resource type="BTAction" id="BTAction_spam_9"]
+script = ExtResource("1_esegui")
+azione = 8
+
+[sub_resource type="BTSequence" id="BTSequence_spam_10"]
+custom_name = "Assalto (punisce lo spam)"
+children = [SubResource("BTCheckVar_spam_8"), SubResource("BTAction_spam_9")]
+
+[sub_resource type="BBVariant" id="BBVariant_spam_11"]
+type = 3
+saved_value = 22.0
+resource_name = "22.0"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_12"]
+variable = &"dist_giocatore"
+check_type = 1
+value = SubResource("BBVariant_spam_11")
+
+[sub_resource type="BBVariant" id="BBVariant_spam_13"]
+type = 1
+saved_value = true
+resource_name = "true"
+
+[sub_resource type="BTCheckVar" id="BTCheckVar_spam_14"]
+variable = &"puo_attaccare"
+value = SubResource("BBVariant_spam_13")
+
+[sub_resource type="BTAction" id="BTAction_spam_15"]
+script = ExtResource("1_esegui")
+azione = 4
+
+[sub_resource type="BTSequence" id="BTSequence_spam_16"]
+custom_name = "Fendente (risponde allo spam)"
+children = [SubResource("BTCheckVar_spam_12"), SubResource("BTCheckVar_spam_14"), SubResource("BTAction_spam_15")]
+
+[sub_resource type="BTSelector" id="BTSelector_spam_17"]
+custom_name = "Assalto se pronto, altrimenti fendente"
+children = [SubResource("BTSequence_spam_10"), SubResource("BTSequence_spam_16")]
+
+[sub_resource type="BTSequence" id="BTSequence_spam_18"]
+custom_name = "Contrattacca (attaccato da vicino, non può schivare)"
+children = [SubResource("BTCheckVar_spam_2"), SubResource("BTCheckVar_spam_4"), SubResource("BTCheckVar_spam_6"), SubResource("BTSelector_spam_17")]
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_15"]
 custom_name = "REAZIONI"
-children = [SubResource("BTSequence_8"), SubResource("BTSequence_14")]
+children = [SubResource("BTSequence_8"), SubResource("BTSequence_lancio_6"), SubResource("BTSequence_spam_18"), SubResource("BTSequence_14")]
 
 [sub_resource type="BBVariant" id="BBVariant_16"]
 type = 3
@@ -188,16 +289,6 @@ children = [SubResource("BTCheckVar_23"), SubResource("BTCheckVar_25"), SubResou
 custom_name = "CORPO A CORPO"
 children = [SubResource("BTSequence_21"), SubResource("BTSequence_27")]
 
-[sub_resource type="BBVariant" id="BBVariant_29"]
-type = 3
-saved_value = 0.5
-resource_name = "0.5"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_30"]
-variable = &"hp_self"
-check_type = 2
-value = SubResource("BBVariant_29")
-
 [sub_resource type="BBVariant" id="BBVariant_31"]
 type = 3
 saved_value = 35.0
@@ -232,53 +323,8 @@ script = ExtResource("1_esegui")
 azione = 10
 
 [sub_resource type="BTSequence" id="BTSequence_38"]
-custom_name = "Raffica di kunai"
+custom_name = "RAFFICA DI KUNAI"
 children = [SubResource("BTCheckVar_32"), SubResource("BTCheckVar_34"), SubResource("BTCheckVar_36"), SubResource("BTAction_37")]
-
-[sub_resource type="BBVariant" id="BBVariant_39"]
-type = 3
-saved_value = 20.0
-resource_name = "20.0"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_40"]
-variable = &"dist_giocatore"
-check_type = 3
-value = SubResource("BBVariant_39")
-
-[sub_resource type="BBVariant" id="BBVariant_41"]
-type = 3
-saved_value = 110.0
-resource_name = "110.0"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_42"]
-variable = &"dist_giocatore"
-check_type = 1
-value = SubResource("BBVariant_41")
-
-[sub_resource type="BBVariant" id="BBVariant_43"]
-type = 1
-saved_value = true
-resource_name = "true"
-
-[sub_resource type="BTCheckVar" id="BTCheckVar_44"]
-variable = &"puo_assalto"
-value = SubResource("BBVariant_43")
-
-[sub_resource type="BTAction" id="BTAction_45"]
-script = ExtResource("1_esegui")
-azione = 8
-
-[sub_resource type="BTSequence" id="BTSequence_46"]
-custom_name = "Assalto (soglie più ampie)"
-children = [SubResource("BTCheckVar_40"), SubResource("BTCheckVar_42"), SubResource("BTCheckVar_44"), SubResource("BTAction_45")]
-
-[sub_resource type="BTDynamicSelector" id="BTDynamicSelector_47"]
-custom_name = "Attacchi speciali della fase 2"
-children = [SubResource("BTSequence_38"), SubResource("BTSequence_46")]
-
-[sub_resource type="BTSequence" id="BTSequence_48"]
-custom_name = "FASE 2: vita sotto il 50%"
-children = [SubResource("BTCheckVar_30"), SubResource("BTDynamicSelector_47")]
 
 [sub_resource type="BBVariant" id="BBVariant_49"]
 type = 3
@@ -366,8 +412,8 @@ value = SubResource("BBVariant_65")
 
 [sub_resource type="BBVariant" id="BBVariant_67"]
 type = 3
-saved_value = 107.0
-resource_name = "107.0"
+saved_value = 130.0
+resource_name = "130.0"
 
 [sub_resource type="BTCheckVar" id="BTCheckVar_68"]
 variable = &"dist_giocatore"
@@ -403,8 +449,8 @@ value = SubResource("BBVariant_73")
 
 [sub_resource type="BBVariant" id="BBVariant_75"]
 type = 3
-saved_value = 100.0
-resource_name = "100.0"
+saved_value = 140.0
+resource_name = "140.0"
 
 [sub_resource type="BTCheckVar" id="BTCheckVar_76"]
 variable = &"dist_giocatore"
@@ -456,9 +502,9 @@ script = ExtResource("1_esegui")
 
 [sub_resource type="BTDynamicSelector" id="BTDynamicSelector_88"]
 custom_name = "Boss: scegli comportamento (priorità dall'alto)"
-children = [SubResource("BTComment_82"), SubResource("BTDynamicSelector_15"), SubResource("BTDynamicSelector_28"), SubResource("BTSequence_48"), SubResource("BTDynamicSelector_81"), SubResource("BTSequence_86"), SubResource("BTAction_87")]
+children = [SubResource("BTComment_82"), SubResource("BTDynamicSelector_15"), SubResource("BTDynamicSelector_28"), SubResource("BTSequence_38"), SubResource("BTDynamicSelector_81"), SubResource("BTSequence_86"), SubResource("BTAction_87")]
 
 [resource]
-description = "Boss ninja (tutorial): albero esteso e aggressivo, con tutte le azioni del nemico e una seconda fase sotto il 50% di vita."
+description = "Maestro Ninja (livello 1 e arena del tutorial): preferisce gli attacchi a distanza, con tutte le azioni del nemico. Nessuna fase legata alla vita."
 blackboard_plan = SubResource("BlackboardPlan_1")
 root_task = SubResource("BTDynamicSelector_88")
