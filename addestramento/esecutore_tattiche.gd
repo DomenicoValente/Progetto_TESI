@@ -8,6 +8,8 @@ extends Node
 ##                  risponde a un lanciabile in arrivo
 ##   3. tattica   → la prima regola possibile (non durante la pausa tra due attacchi)
 ##   4. movimento → tiene la distanza voluta dalla tattica
+## Una tattica può avere una fase difensiva ("difensiva"): l'esecutore passa da una fase all'altra
+## dopo un tempo a caso ("alterna"), quindi a intervalli irregolari.
 ## Chi decide chiama solo scegli(id): adesso una persona (menu_tattiche.gd), poi il TBT.
 ## Il boss usa esegui(), come con il suo Behavior Tree, quindi con le stesse regole.
 
@@ -39,6 +41,8 @@ var _da_attacco := 99.0              ## secondi dall'ultimo attacco del giocator
 var _da_lancio := 99.0               ## secondi dall'ultimo lancio del giocatore
 var _attacco_visto := false          ## per ogni attacco del giocatore si decide una volta sola se schivare
 var _vuole_schivare := false
+var _difensiva := false              ## fase difensiva della tattica (se ne ha una)
+var _tempo_fase := 0.0               ## secondi prima di cambiare fase
 
 
 func _ready() -> void:
@@ -66,6 +70,8 @@ func scegli(id: String) -> void:
 	_sequenza = []
 	tattica = id
 	_pausa = 0.0
+	_difensiva = false
+	_tempo_fase = _durata_fase(TatticheBoss.scelta(id_boss, id))
 
 
 ## Pixel dal boss al muro più vicino
@@ -77,7 +83,7 @@ func distanza_muro() -> float:
 func _physics_process(delta: float) -> void:
 	if not is_instance_valid(boss) or boss.is_dead or tattica == "":
 		return
-	var dati := TatticheBoss.scelta(id_boss, tattica)
+	var dati := _dati_attivi(delta)
 	_pausa = maxf(0.0, _pausa - delta)
 	_da_attacco += delta
 	_da_lancio += delta
@@ -86,6 +92,27 @@ func _physics_process(delta: float) -> void:
 	if boss.occupato or _continua_sequenza() or _reagisci(dati) or _attacca(dati):
 		return
 	_muovi(dati["distanza"])
+
+
+## Manopole della tattica nella fase attuale; se la tattica alterna le fasi, cambia quando è ora
+func _dati_attivi(delta: float) -> Dictionary:
+	var dati := TatticheBoss.scelta(id_boss, tattica)
+	if not dati.has("difensiva"):
+		return dati
+	_tempo_fase -= delta
+	if _tempo_fase <= 0.0:
+		_difensiva = not _difensiva
+		_tempo_fase = _durata_fase(dati)
+	if not _difensiva:
+		return dati
+	var fase := dati.duplicate()
+	fase.merge(dati["difensiva"], true)
+	return fase
+
+
+func _durata_fase(dati: Dictionary) -> float:
+	var alterna: Array = dati.get("alterna", [0.0, 0.0])
+	return randf_range(alterna[0], alterna[1])
 
 
 ## Appena il giocatore attacca si decide se schivare: la probabilità vale per l'attacco intero
@@ -121,7 +148,7 @@ func _reagisci(dati: Dictionary) -> bool:
 	if _vuole_schivare and boss.distanza_bersaglio() < TatticheBoss.BOSS[id_boss]["distanza_schivata"] and boss.esegui(A.SCHIVA):
 		_sequenza = dati["dopo_schivata"].duplicate()
 		return true
-	if dati.get("punisce_spam", false) and _risponde_allo_spam():
+	if _risponde_allo_spam(dati.get("punisce_spam", [])):
 		return true
 	if dati.get("indietreggia_se_colpito", false) and boss.percepito(&"tempo_da_colpo", 99.0) < TEMPO_COLPITO:
 		return boss.esegui(A.INDIETREGGIA)
@@ -133,16 +160,18 @@ func _reagisci(dati: Dictionary) -> bool:
 	return false
 
 
-## Il giocatore attacca da vicino e la schivata è in ricarica: assalto se è pronto, altrimenti fendente.
-func _risponde_allo_spam() -> bool:
-	if not boss.percepito(&"giocatore_attacca", false) or boss.percepito(&"puo_schivare", true):
+## Il giocatore attacca da vicino e la schivata è in ricarica: prova le azioni date, in ordine
+## (il fendente solo se il giocatore è a portata)
+func _risponde_allo_spam(azioni: Array) -> bool:
+	if azioni.is_empty() or not boss.percepito(&"giocatore_attacca", false) or boss.percepito(&"puo_schivare", true):
 		return false
 	var distanza := boss.distanza_bersaglio()
 	if distanza >= DISTANZA_SPAM:
 		return false
-	if boss.esegui(A.ASSALTO):
-		return true
-	return distanza < PORTATA_ATTACCO and boss.esegui(A.ATTACCA)
+	for azione in azioni:
+		if (azione != A.ATTACCA or distanza < PORTATA_ATTACCO) and boss.esegui(azione):
+			return true
+	return false
 
 
 func _attacca(dati: Dictionary) -> bool:
@@ -187,7 +216,7 @@ func _on_azione_giocatore(comando: String) -> void:
 
 func _on_azione_terminata(azione: Nemico.Azione) -> void:
 	if tattica != "" and not azione in SPOSTAMENTI:
-		var pausa: Array = TatticheBoss.scelta(id_boss, tattica)["pausa"]
+		var pausa: Array = _dati_attivi(0.0)["pausa"]
 		_pausa = randf_range(pausa[0], pausa[1])
 
 

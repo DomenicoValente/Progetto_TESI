@@ -3,14 +3,17 @@ class_name TatticheBoss
 ## et al. 2019: il designer mette in pausa, guarda lo stato e sceglie). Una tattica dura finché
 ## non se ne sceglie un'altra. Ognuna risponde a uno stile di gioco e ha lo stesso
 ## nome e lo stesso tasto per i due boss, ma un comportamento diverso: il Maestro della katana
-## preferisce il corpo a corpo, il Maestro Ninja la distanza. Ognuno però può usare tutte le
-## sue azioni, come il suo Behavior Tree: quelle dell'altro tipo stanno in fondo, come ripiego.
-##   Contrattacca  → il giocatore spamma attacchi
-##   Attacca       → il giocatore è passivo
-##   Evita i colpi → il giocatore spamma lanciabili
-##   Imprevedibile → il giocatore è prudente: aspetta gli attacchi rossi o schiva
+## preferisce il corpo a corpo, il Maestro Ninja la distanza.
+## Le quattro tattiche devono essere NETTAMENTE diverse tra loro, perché chi gioca senta il
+## cambio di IA: una tattica non usa tutte le azioni, solo quelle del suo carattere.
+##   Attacca       → il giocatore è passivo: stagli addosso e attacca con tutto quello che hai
+##   Contrattacca  → il giocatore spamma attacchi: punisci lo spam, attacca solo quando sei
+##                   sicuro di colpire (dopo una tua schivata o quando lui è scoperto)
+##   Evita i colpi → il giocatore spamma lanciabili: evitali, attacca con prudenza
+##   Imprevedibile → il giocatore è bilanciato e prudente: a volte aggressivo, a volte
+##                   difensivo, a intervalli irregolari, per spezzargli il ritmo
 ## Le azioni sono quelle dei boss congelati, con le loro ricariche. Gli "id" finiscono nei dati:
-## non cambiarli dopo aver registrato (altrimenti cambia anche la versione in registratore.gd).
+## non cambiarli dopo aver registrato.
 ##
 ## Manopole di una tattica:
 ##   "regole"     → azioni in ordine di priorità, come un selettore di un Behavior Tree: si fa la
@@ -20,9 +23,11 @@ class_name TatticheBoss
 ##   "dopo_schivata" → azioni da fare subito dopo la schivata
 ##   "contro_lanci"  → azioni da provare quando sta arrivando un lanciabile
 ##   "indietreggia_se_colpito" → appena colpito si allontana (come il BT del Maestro Ninja)
-##   "punisce_spam" → attaccato da vicino senza poter schivare: assalto se pronto, altrimenti fendente
-##                    (come il BT del Maestro Ninja)
+##   "punisce_spam" → azioni da provare quando è attaccato da vicino e non può schivare
+##                    (come i BT: il ninja assalto o fendente, la katana vortice o fendente)
 ##   "pausa"      → secondi (minimo e massimo) tra un attacco e il successivo
+##   "difensiva"  → (facoltativo) manopole che cambiano quando la tattica è in fase difensiva;
+##   "alterna"    → secondi (minimo e massimo) di ogni fase: a caso, quindi a intervalli irregolari
 
 const A := Nemico.Azione
 
@@ -40,17 +45,26 @@ const BOSS := {
 		"distanza_schivata": 24.0,   # un attacco si schiva solo da più vicino di così
 		"scelte": {
 			"quadrato": {"id": "contrattacca", "nome": "Contrattacca",
-				"regole": [[A.VORTICE, 0, 80, GIOCATORE_AGGRESSIVO], [A.ATTACCA, 0, 17], [A.CATENA_SCATTI, 35, 170, GIOCATORE_AGGRESSIVO], [A.SCATTO, 25, 160, GIOCATORE_AGGRESSIVO], [A.ASSALTO, 40, 90, GIOCATORE_AGGRESSIVO], [A.LANCIA, 160, 9999]],
-				"distanza": 0.0, "schivata": 0.2, "dopo_schivata": [A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.0]},
+				# resta appena fuori portata, schiva quasi tutto e risponde solo a colpo sicuro
+				"regole": [[A.ATTACCA, 0, 22, GIOCATORE_SCOPERTO], [A.SCATTO, 25, 70, GIOCATORE_SCOPERTO]],
+				"distanza": 40.0, "schivata": 0.9, "dopo_schivata": [A.SCATTO, A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.0],
+				"punisce_spam": [A.VORTICE, A.ATTACCA]},
 			"triangolo": {"id": "attacca", "nome": "Attacca",
-				"regole": [[A.ATTACCA, 0, 17], [A.CATENA_SCATTI, 35, 170, GIOCATORE_PASSIVO], [A.SCATTO, 25, 160, GIOCATORE_PASSIVO], [A.VORTICE, 17, 40, GIOCATORE_PASSIVO], [A.ASSALTO, 60, 90, GIOCATORE_PASSIVO], [A.LANCIA, 160, 9999]],
+				# sempre addosso, senza pause, con tutto il repertorio
+				"regole": [[A.ATTACCA, 0, 22], [A.VORTICE, 0, 60], [A.ASSALTO, 40, 90], [A.CATENA_SCATTI, 35, 170], [A.SCATTO, 25, 160], [A.LANCIA, 160, 9999]],
 				"distanza": 0.0, "schivata": 0.1, "dopo_schivata": [A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.0]},
 			"cerchio": {"id": "evita_colpi", "nome": "Evita i colpi",
-				"regole": [[A.ATTACCA, 0, 17], [A.SCATTO, 25, 170, GIOCATORE_LANCIA], [A.CATENA_SCATTI, 35, 170, GIOCATORE_LANCIA], [A.LANCIA, 160, 9999]],
-				"distanza": 0.0, "schivata": 0.8, "dopo_schivata": [A.SCATTO], "contro_lanci": [A.SCATTO, A.SCHIVA], "pausa": [0.3, 0.3]},
+				# si avvicina con capriole quando il giocatore lancia; colpisce solo da molto vicino, con calma
+				"regole": [[A.CATENA_SCATTI, 35, 170, GIOCATORE_LANCIA], [A.ATTACCA, 0, 17]],
+				"distanza": 0.0, "schivata": 0.8, "dopo_schivata": [A.SCATTO], "contro_lanci": [A.SCATTO, A.SCHIVA], "pausa": [0.4, 0.6]},
 			"croce": {"id": "imprevedibile", "nome": "Imprevedibile",
-				"regole": [[A.CATENA_SCATTI, 20, 170, GIOCATORE_SCOPERTO], [A.SCATTO, 20, 120, GIOCATORE_SCOPERTO], [A.ATTACCA, 0, 17], [A.LANCIA, 160, 9999]],
-				"distanza": 0.0, "schivata": 0.8, "dopo_schivata": [A.SCATTO, A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.2]},
+				# fase aggressiva: si butta dentro con scatti, fendenti e vortice
+				"regole": [[A.CATENA_SCATTI, 20, 170], [A.SCATTO, 20, 120], [A.ATTACCA, 0, 22], [A.VORTICE, 0, 40]],
+				"distanza": 0.0, "schivata": 0.5, "dopo_schivata": [A.SCATTO, A.ATTACCA], "contro_lanci": [], "pausa": [0.0, 0.2],
+				# fase difensiva: si stacca, lancia lo shuriken e rientra solo se il giocatore si scopre
+				"difensiva": {"regole": [[A.SCATTO, 20, 120, GIOCATORE_SCOPERTO], [A.ATTACCA, 0, 22, GIOCATORE_SCOPERTO], [A.LANCIA, 60, 9999]],
+					"distanza": 80.0, "schivata": 0.9, "contro_lanci": [A.SCHIVA], "indietreggia_se_colpito": true},
+				"alterna": [1.0, 3.5]},
 		},
 	},
 	"ninja": {
@@ -59,24 +73,32 @@ const BOSS := {
 		"distanza_schivata": 30.0,
 		"scelte": {
 			"quadrato": {"id": "contrattacca", "nome": "Contrattacca",
-				"regole": [[A.ASSALTO, 33, 100], [A.SCHIVA, 0, 35], [A.VENTAGLIO, 20, 120], [A.LANCIA, 25, 140], [A.ATTACCA, 0, 17]],
-				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true,
-				"punisce_spam": true},
+				# media distanza, schiva sempre, punisce lo spam; attacca solo quando il giocatore è scoperto
+				"regole": [[A.ASSALTO, 33, 100, GIOCATORE_SCOPERTO], [A.VENTAGLIO, 20, 120, GIOCATORE_SCOPERTO], [A.LANCIA, 25, 140, GIOCATORE_SCOPERTO]],
+				"distanza": 90.0, "schivata": 1.0, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0],
+				"indietreggia_se_colpito": true, "punisce_spam": [A.ASSALTO, A.ATTACCA]},
 			"triangolo": {"id": "attacca", "nome": "Attacca",
-				"regole": [[A.RAFFICA_KUNAI, 35, 140, GIOCATORE_PASSIVO], [A.KUNAI_ESPLOSIVO, 40, 120, GIOCATORE_PASSIVO], [A.ASSALTO, 40, 90, GIOCATORE_PASSIVO], [A.VENTAGLIO, 40, 110], [A.LANCIA, 40, 140], [A.ATTACCA, 0, 17]],
+				# addosso, e da lì usa tutto: lame a bruciapelo, raffica, carica, fendente
+				"regole": [[A.ATTACCA, 0, 22], [A.RAFFICA_KUNAI, 0, 140], [A.VENTAGLIO, 0, 130], [A.ASSALTO, 33, 100], [A.KUNAI_ESPLOSIVO, 40, 120], [A.LANCIA, 0, 140]],
 				"distanza": 0.0, "schivata": 0.3, "dopo_schivata": [A.LANCIA], "contro_lanci": [], "pausa": [0.0, 0.0]},
 			"cerchio": {"id": "evita_colpi", "nome": "Evita i colpi",
-				"regole": [[A.RAFFICA_KUNAI, 35, 150, GIOCATORE_LANCIA], [A.VENTAGLIO, 35, 130], [A.LANCIA, 35, 150], [A.ATTACCA, 0, 17]],
-				"distanza": 100.0, "schivata": 1.0, "dopo_schivata": [A.LANCIA], "contro_lanci": [A.SCHIVA, A.LANCIA, A.VENTAGLIO], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true},
+				# lontano, schiva i lanciabili, risponde con calma; niente corpo a corpo
+				"regole": [[A.LANCIA, 35, 150], [A.VENTAGLIO, 35, 130, GIOCATORE_SCOPERTO], [A.RAFFICA_KUNAI, 35, 150, GIOCATORE_SCOPERTO]],
+				"distanza": 110.0, "schivata": 1.0, "dopo_schivata": [A.LANCIA], "contro_lanci": [A.SCHIVA, A.VENTAGLIO], "pausa": [0.4, 0.8],
+				"indietreggia_se_colpito": true},
 			"croce": {"id": "imprevedibile", "nome": "Imprevedibile",
-				"regole": [[A.RAFFICA_KUNAI, 30, 140, GIOCATORE_SCOPERTO], [A.VENTAGLIO, 30, 110, GIOCATORE_SCOPERTO], [A.KUNAI_ESPLOSIVO, 45, 115, GIOCATORE_SCOPERTO], [A.LANCIA, 30, 140], [A.ATTACCA, 0, 17]],
-				"distanza": 55.0, "schivata": 0.5, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0], "indietreggia_se_colpito": true},
+				# fase aggressiva: vicino, raffica, ventaglio, carica e fendente
+				"regole": [[A.ATTACCA, 0, 22], [A.RAFFICA_KUNAI, 25, 140], [A.VENTAGLIO, 0, 130], [A.ASSALTO, 33, 100]],
+				"distanza": 30.0, "schivata": 0.4, "dopo_schivata": [A.VENTAGLIO], "contro_lanci": [], "pausa": [0.0, 0.0],
+				# fase difensiva: lontano, trappole e shuriken
+				"difensiva": {"regole": [[A.KUNAI_ESPLOSIVO, 45, 120], [A.LANCIA, 35, 150]],
+					"distanza": 110.0, "schivata": 1.0, "contro_lanci": [A.SCHIVA], "indietreggia_se_colpito": true},
+				"alterna": [1.0, 3.5]},
 		},
 	},
 }
 
 
-## I dati di una tattica a partire dal suo id ({} se non esiste)
 static func scelta(id_boss: String, id: String) -> Dictionary:
 	for voce in BOSS[id_boss]["scelte"].values():
 		if voce["id"] == id:
@@ -88,8 +110,10 @@ static func scelta(id_boss: String, id: String) -> Dictionary:
 static func azioni_usate(id_boss: String) -> Array:
 	var usate := [A.SCHIVA]
 	for voce in BOSS[id_boss]["scelte"].values():
-		for azione in voce["dopo_schivata"] + voce["contro_lanci"] + voce["regole"].map(func(regola): return regola[0]):
-			if not azione in usate:
-				usate.append(azione)
+		for fase in [voce, voce.get("difensiva", {})]:
+			for azione in fase.get("dopo_schivata", []) + fase.get("contro_lanci", []) + fase.get("punisce_spam", []) \
+					+ fase.get("regole", []).map(func(regola): return regola[0]):
+				if not azione in usate:
+					usate.append(azione)
 	usate.sort()
 	return usate
