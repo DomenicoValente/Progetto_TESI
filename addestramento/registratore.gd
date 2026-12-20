@@ -4,6 +4,7 @@ extends Node
 ## tempo di gioco (nel paper 100 ms). In pausa non registra.
 ##   <cartella>/partite/<partita>.csv → una riga per campione, più una riga con nuova_scelta = 1
 ##                                      nel momento di ogni scelta (stato visto da chi sceglie)
+##                                      o con conferma = 1 se la pausa si chiude senza cambiare
 ##   <cartella>/elenco_partite.csv    → una riga per partita, con l'esito
 ## In entrambi c'è il codice anonimo del giocatore (G01, G02…), per collegare le partite al questionario.
 ## La cartella è fuori dal gioco: Documenti/ninja-game-dati/raccolta_1. Si cambia quando cambiano
@@ -11,6 +12,8 @@ extends Node
 
 const INTERVALLO := 0.1
 const CARTELLA := "ninja-game-dati/raccolta_1"
+## Finisce in elenco_partite.csv. Da aumentare quando cambiano le regole, le tattiche o le colonne.
+const VERSIONE := 1
 
 @export var attivo := true           ## false: si gioca senza registrare
 static var codice_giocatore := ""    ## lo sceglie la schermata SceltaBoss; resta finché il gioco è aperto
@@ -25,10 +28,15 @@ var _azioni: Array = []              ## azioni di cui si scrive la ricarica
 var _tempo := 0.0
 var _al_prossimo := 0.0
 var _numero_scelte := 0
+var _numero_conferme := 0
+var _pozioni_iniziali := 0
 # memoria: le ultime tattiche e le ultime azioni fatte
 var _in_corso := "nessuna"
 var _scelte: Array[String] = ["nessuna", "nessuna"]    ## [precedente, penultima] rispetto a quella in corso
 var _da_scelta := 0.0
+var _danni_fatti := 0.0               ## dal giocatore al boss da quando c'è la tattica in corso, in % della vita massima
+var _danni_subiti := 0.0              ## dal giocatore, come sopra
+var _ultima_vita_boss := 0
 var _ultime_azioni: Array[String] = ["nessuna", "nessuna"]
 var _da_azione := 99.0
 
@@ -68,7 +76,11 @@ func inizia(esecutore: EsecutoreTattiche, giocatore: Giocatore, stile: StileGioc
 	_stile = stile
 	_azioni = TatticheBoss.azioni_usate(esecutore.id_boss)
 	_partita = "%s_%s" % [Time.get_datetime_string_from_system().replace(":", "-").replace("T", "_"), esecutore.id_boss]
+	_pozioni_iniziali = giocatore.pozioni
+	_ultima_vita_boss = esecutore.boss.current_health
+	giocatore.danno_subito.connect(func(quantita): _danni_subiti += 100.0 * quantita / giocatore.vita_max)
 	esecutore.scelta_fatta.connect(_on_scelta_fatta)
+	esecutore.scelta_confermata.connect(_on_scelta_confermata)
 	esecutore.boss.azione_terminata.connect(_on_azione_finita)
 
 
@@ -86,8 +98,10 @@ func finisci(esito: String) -> void:
 		return
 	elenco.seek_end()
 	if nuovo:
-		elenco.store_csv_line(["partita", "boss", "giocatore", "durata", "esito", "scelte", "vita_boss", "vita_giocatore"])
-	elenco.store_csv_line([_partita, _esecutore.id_boss, codice_giocatore, _num(_tempo), esito, str(_numero_scelte), _num(_vita_boss()), _num(_vita_giocatore())])
+		elenco.store_csv_line(["partita", "boss", "giocatore", "durata", "esito", "scelte", "vita_boss", "vita_giocatore",
+			"conferme", "cure_usate", "versione"])
+	elenco.store_csv_line([_partita, _esecutore.id_boss, codice_giocatore, _num(_tempo), esito, str(_numero_scelte), _num(_vita_boss()), _num(_vita_giocatore()),
+			str(_numero_conferme), str(_cure_usate()), str(VERSIONE)])
 
 
 func _exit_tree() -> void:
@@ -113,6 +127,13 @@ func _on_scelta_fatta(id: String) -> void:
 	_scrivi(id, true)
 
 
+func _on_scelta_confermata() -> void:
+	if _file == null:
+		return
+	_numero_conferme += 1
+	_scrivi(_esecutore.tattica, false, true)
+
+
 func _on_azione_finita(azione: Nemico.Azione) -> void:
 	_ultime_azioni = [Nemico.Azione.keys()[azione], _ultime_azioni[0]]
 	_da_azione = 0.0
@@ -136,13 +157,16 @@ func _apri() -> bool:
 	for azione in _azioni:
 		colonne.append("ricarica_" + Nemico.Azione.keys()[azione].to_lower())
 	colonne.append_array(["scelta_precedente", "penultima_scelta", "tempo_da_scelta",
-		"ultima_azione", "penultima_azione", "tempo_da_ultima_azione"])
+		"ultima_azione", "penultima_azione", "tempo_da_ultima_azione",
+		"conferma", "tattica_in_corso", "danni_fatti_da_scelta", "danni_subiti_da_scelta", "cure_usate"])
 	_file.store_csv_line(colonne)
 	return true
 
 
-func _scrivi(scelta: String, nuova: bool) -> void:
+func _scrivi(scelta: String, nuova: bool, conferma := false) -> void:
 	var cambiata := scelta != _in_corso
+	var tattica_in_corso := _in_corso    # prima della scelta
+	_conta_danni_boss()
 	if cambiata:
 		_scelte = [_in_corso, _scelte[0]]
 		_in_corso = scelta
@@ -155,11 +179,25 @@ func _scrivi(scelta: String, nuova: bool) -> void:
 		riga.append(_num(valore))
 	for azione in _azioni:
 		riga.append(_num(boss.attesa(azione)))
-	riga.append_array([_scelte[0], _scelte[1], _num(_da_scelta), _ultime_azioni[0], _ultime_azioni[1], _num(_da_azione)])
+	riga.append_array([_scelte[0], _scelte[1], _num(_da_scelta), _ultime_azioni[0], _ultime_azioni[1], _num(_da_azione),
+		_bit(conferma), tattica_in_corso, _num(_danni_fatti), _num(_danni_subiti), str(_cure_usate())])
 	_file.store_csv_line(riga)
 	_file.flush()                    # se il gioco si chiude male i dati restano
 	if cambiata:
-		_da_scelta = 0.0             # da qui conta il tempo della nuova scelta
+		_da_scelta = 0.0             # da qui contano il tempo e i danni della nuova scelta
+		_danni_fatti = 0.0
+		_danni_subiti = 0.0
+
+
+## La vita del boss scende soltanto: quanto è scesa dall'ultimo controllo sono i danni fatti
+func _conta_danni_boss() -> void:
+	var boss := _esecutore.boss
+	_danni_fatti += 100.0 * (_ultima_vita_boss - boss.current_health) / boss.max_health
+	_ultima_vita_boss = boss.current_health
+
+
+func _cure_usate() -> int:
+	return _pozioni_iniziali - _giocatore.pozioni
 
 
 func _vita_boss() -> float:

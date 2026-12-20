@@ -14,6 +14,7 @@ extends Node
 ## Il boss usa esegui(), come con il suo Behavior Tree, quindi con le stesse regole.
 
 signal scelta_fatta(id: String)      ## emesso PRIMA di applicare la scelta: lo stato è quello visto da chi ha deciso
+signal scelta_confermata()           ## chi decide ha guardato lo stato e ha lasciato la tattica com'è
 
 const A := Nemico.Azione
 ## Azioni per spostarsi: non fanno partire la pausa tra gli attacchi e non la aspettano
@@ -72,6 +73,11 @@ func scegli(id: String) -> void:
 	_pausa = 0.0
 	_difensiva = false
 	_tempo_fase = _durata_fase(TatticheBoss.scelta(id_boss, id))
+
+
+## Pausa aperta e chiusa senza cambiare: il boss continua come prima, ma anche questa è una decisione
+func conferma() -> void:
+	scelta_confermata.emit()
 
 
 ## Pixel dal boss al muro più vicino
