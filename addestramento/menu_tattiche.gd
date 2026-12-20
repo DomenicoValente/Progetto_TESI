@@ -47,6 +47,7 @@ func _input(event: InputEvent) -> void:
 		return
 	if apre:
 		if esecutore.tattica != "":   # la prima scelta della partita è obbligatoria
+			esecutore.conferma()
 			_riprendi()
 	else:
 		var scelte: Dictionary = TatticheBoss.BOSS[esecutore.id_boss]["scelte"]
